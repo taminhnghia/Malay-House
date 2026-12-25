@@ -1,8 +1,10 @@
 # MALAY HOUSE 360 — ADMIN RECOVERY REPORT (UMP06)
 
 ## 1. Confirmed Root Cause
-In `server/app.ts`, authentication previously relied on a process-local in-memory `Map` (`const sessions = new Map()`).
-On Vercel serverless deployments, `POST /api/auth/demo-login` and the subsequent `GET /api/admin/overview` frequently hit different warm/cold function instances. Because each instance has isolated memory, tokens created on Instance A failed lookup on Instance B and returned `403`, making role selection appear broken.
+Live checks against `https://malay-house.vercel.app/` confirmed **three** simultaneous issues:
+1. **Live Vercel Backend `404 NOT_FOUND`**: `GET /api/health`, `GET /api/bootstrap`, and `GET /api/index.mjs` all returned `HTTP 404 (x-vercel-error: NOT_FOUND)` because Vercel did not discover the generated `.mjs` bundle and `vercel.json` rewrote `/api/(.*)` to `/api/index.mjs`. Fixed by switching to a committed ESM serverless entry `/api/index.js` (`package.json` build updated) and rewriting `/api/(.*)` → `/api/index`.
+2. **Live Vercel `/images/*.webp` Rewritten to HTML**: `GET /images/hero-1280.webp` returned `content-type: text/html; charset=utf-8` because `images/` and `sitemap\.xml` were missing from the SPA fallback exclusion in `vercel.json`. Fixed by adding both to the negative lookahead.
+3. **Outdated Deployment + Process-Local Sessions**: The screenshot from `malay-house.vercel.app/admin` still shows the pre-UMP06 login UI (`Protected Workspace · Demo RBAC Access`), which used a process-local `Map` (`const sessions = new Map()`) in `server/app.ts` that fails across serverless instances.
 
 Secondary causes identified in the source review:
 - `src/components/admin/AdminShell.tsx` had no per-role loading state, duplicate-submit guard, inline error banner, retry button, or session-expired / forbidden / backend-unavailable states.
