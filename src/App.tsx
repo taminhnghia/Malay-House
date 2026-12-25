@@ -2,9 +2,10 @@ import React, { Suspense, lazy } from 'react';
 import { AppProvider, useApp } from './context/AppContext.tsx';
 import { PublicLayout } from './components/public/PublicLayout.tsx';
 import { HomePage } from './components/public/HomePage.tsx';
+import { ErrorBoundary } from './components/ui/ErrorBoundary.tsx';
 import { ToastContainer } from './components/ui/Shared.tsx';
 
-// Route-level code splitting for fast initial load (Admin + Recharts stay out of "/")
+// Route-level code splitting (Admin + Recharts stay isolated from public "/")
 const MenuPage = lazy(() =>
   import('./components/public/MenuPage.tsx').then((m) => ({ default: m.MenuPage }))
 );
@@ -70,46 +71,22 @@ const PageLoader: React.FC<{ full?: boolean }> = ({ full = false }) => (
 );
 
 const AppRouter: React.FC = () => {
-  const { route, loadingBootstrap, bootstrap, refreshBootstrap } = useApp();
+  const { route, navigate } = useApp();
   const path = (route.split('?')[0] || '/').replace(/\/+$/, '') || '/';
 
-  // Private management OS (lazy-loaded separate chunk so visitors on "/" never download Recharts)
+  // Private management OS isolated in its own ErrorBoundary & lazy chunk
   if (path === '/admin' || path.startsWith('/admin/')) {
     return (
-      <>
+      <ErrorBoundary scope="admin" onResetHome={() => navigate('/')}>
         <Suspense fallback={<PageLoader full />}>
           <AdminShell />
         </Suspense>
         <ToastContainer />
-      </>
+      </ErrorBoundary>
     );
   }
 
-  // Initial public bootstrap state
-  if (loadingBootstrap && !bootstrap) {
-    return <PageLoader full />;
-  }
-
-  // Friendly retry UI if API temporarily fails (e.g. cold start / network hiccup)
-  if (!bootstrap) {
-    return (
-      <div className="min-h-screen bg-[#FBF9F4] flex flex-col items-center justify-center px-6 text-center">
-        <img src="/logo-mark.svg" alt="Malay House" width={52} height={52} className="w-13 h-13 mb-4" />
-        <h1 className="font-serif-display text-3xl text-[#23483B]">Malay House</h1>
-        <p className="mt-2 text-sm text-[#5C5951] max-w-sm">
-          Đang kết nối máy chủ dữ liệu. Vui lòng thử tải lại sau giây lát.
-        </p>
-        <button
-          type="button"
-          onClick={() => refreshBootstrap()}
-          className="mt-6 px-6 py-2.5 bg-[#23483B] text-[#F1E7D3] text-xs font-semibold hover:bg-[#1A372D] cursor-pointer"
-        >
-          Thử kết nối lại
-        </button>
-      </div>
-    );
-  }
-
+  // Public website ALWAYS renders immediately using bundled snapshot + live API refresh
   let page: React.ReactNode = <HomePage />;
 
   if (path === '/') {
@@ -150,7 +127,9 @@ const AppRouter: React.FC = () => {
   return (
     <>
       <PublicLayout>
-        <Suspense fallback={<PageLoader />}>{page}</Suspense>
+        <ErrorBoundary key={path} scope="route" onResetHome={() => navigate('/')}>
+          <Suspense fallback={<PageLoader />}>{page}</Suspense>
+        </ErrorBoundary>
       </PublicLayout>
       <ToastContainer />
     </>
@@ -159,8 +138,10 @@ const AppRouter: React.FC = () => {
 
 export default function App() {
   return (
-    <AppProvider>
-      <AppRouter />
-    </AppProvider>
+    <ErrorBoundary scope="root">
+      <AppProvider>
+        <AppRouter />
+      </AppProvider>
+    </ErrorBoundary>
   );
 }

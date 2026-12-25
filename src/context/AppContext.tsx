@@ -1,5 +1,6 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { apiFetch, getAuthToken, setAuthToken } from '../lib/api.ts';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { apiFetch, setAuthToken } from '../lib/api.ts';
+import { PUBLIC_FALLBACK_BOOTSTRAP } from '../data/publicFallback.ts';
 import { TRANSLATIONS, type TranslationDict } from '../shared/i18n.ts';
 import type {
   AuthUser,
@@ -52,12 +53,49 @@ export interface BootstrapData {
   journalArticles: JournalArticle[];
   tablesPublic: PublicTable[];
   demoNote: string;
+  mode?: 'demo' | 'production';
 }
+
+export type BootstrapSource = 'live' | 'cache' | 'bundled';
 
 interface ToastMsg {
   id: string;
   message: string;
   type: 'success' | 'error' | 'info';
+}
+
+const BOOTSTRAP_CACHE_KEY = 'mh_public_bootstrap_v1';
+
+function isValidBootstrapShape(data: unknown): data is BootstrapData {
+  if (!data || typeof data !== 'object') return false;
+  const d = data as Partial<BootstrapData>;
+  return (
+    Boolean(d.cms && Array.isArray(d.cms.homepageSections) && d.cms.businessLines) &&
+    Array.isArray(d.branches) &&
+    d.branches.length > 0 &&
+    Array.isArray(d.categories) &&
+    Array.isArray(d.menuItems) &&
+    d.menuItems.length > 0 &&
+    Array.isArray(d.eventPackages) &&
+    Array.isArray(d.promotions) &&
+    Array.isArray(d.culturalRegions) &&
+    Array.isArray(d.journalArticles)
+  );
+}
+
+function loadCachedBootstrap(): { data: BootstrapData; source: BootstrapSource } {
+  try {
+    const raw = localStorage.getItem(BOOTSTRAP_CACHE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (isValidBootstrapShape(parsed)) {
+        return { data: parsed, source: 'cache' };
+      }
+    }
+  } catch {
+    // ignore storage/parse issues
+  }
+  return { data: PUBLIC_FALLBACK_BOOTSTRAP, source: 'bundled' };
 }
 
 interface AppContextValue {
@@ -70,8 +108,12 @@ interface AppContextValue {
   setCurrency: (c: Currency) => void;
   activeBranchId: string;
   setActiveBranchId: (id: string) => void;
-  bootstrap: BootstrapData | null;
+  bootstrap: BootstrapData;
   loadingBootstrap: boolean;
+  bootstrapSource: BootstrapSource;
+  backendOnline: boolean;
+  bootstrapError: string | null;
+  lastSyncedAt: string | null;
   refreshBootstrap: () => Promise<void>;
   cart: CartItem[];
   cartOpen: boolean;
@@ -93,6 +135,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const initialSnapshot = useMemo(() => loadCachedBootstrap(), []);
   const [route, setRoute] = useState<string>(() => `${window.location.pathname || '/'}${window.location.search || ''}`);
   const [lang, setLangState] = useState<Language>(() => {
     try {
@@ -111,12 +154,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
   const [activeBranchId, setActiveBranchId] = useState<string>('br-q1');
-  const [bootstrap, setBootstrap] = useState<BootstrapData | null>(null);
+  const [bootstrap, setBootstrap] = useState<BootstrapData>(initialSnapshot.data);
+  const [bootstrapSource, setBootstrapSource] = useState<BootstrapSource>(initialSnapshot.source);
+  const [backendOnline, setBackendOnline] = useState<boolean>(true);
+  const [bootstrapError, setBootstrapError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [loadingBootstrap, setLoadingBootstrap] = useState(true);
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
       const raw = localStorage.getItem('mh_cart');
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
@@ -125,20 +173,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem('mh_favs');
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }
   });
-  const [user, setUser] = useState<AuthUser | null>(() => {
-    try {
-      const raw = localStorage.getItem('mh_user');
-      return raw && getAuthToken() ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  });
+  // Authenticated user lives strictly in React state (never persisted in localStorage)
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [toasts, setToasts] = useState<ToastMsg[]>([]);
+  const retryTimerRef = useRef<number | null>(null);
 
   const toast = useCallback((message: string, type: ToastMsg['type'] = 'success') => {
     const id = `${Date.now()}-${Math.random()}`;
@@ -182,19 +226,43 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const refreshBootstrap = useCallback(async () => {
+  const refreshBootstrap = useCallback(async (attempt = 0) => {
+    setLoadingBootstrap(true);
     try {
-      const data = await apiFetch<BootstrapData>('/api/bootstrap');
+      const data = await apiFetch<unknown>('/api/bootstrap', { timeoutMs: 8000 });
+      if (!isValidBootstrapShape(data)) {
+        throw new Error('Cấu trúc dữ liệu máy chủ không hợp lệ.');
+      }
       setBootstrap(data);
+      setBootstrapSource('live');
+      setBackendOnline(true);
+      setBootstrapError(null);
+      setLastSyncedAt(new Date().toISOString());
+      try {
+        localStorage.setItem(BOOTSTRAP_CACHE_KEY, JSON.stringify(data));
+      } catch {
+        // ignore quota errors
+      }
     } catch (err) {
-      toast(err instanceof Error ? err.message : 'Không thể tải dữ liệu.', 'error');
+      const message = err instanceof Error ? err.message : 'Không thể kết nối máy chủ.';
+      if (attempt < 1) {
+        retryTimerRef.current = window.setTimeout(() => {
+          refreshBootstrap(attempt + 1);
+        }, 1200);
+      } else {
+        setBackendOnline(false);
+        setBootstrapError(message);
+      }
     } finally {
       setLoadingBootstrap(false);
     }
-  }, [toast]);
+  }, []);
 
   useEffect(() => {
     refreshBootstrap();
+    return () => {
+      if (retryTimerRef.current) window.clearTimeout(retryTimerRef.current);
+    };
   }, [refreshBootstrap]);
 
   useEffect(() => {
@@ -277,11 +345,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       });
       setAuthToken(res.token);
       setUser(res.user);
-      try {
-        localStorage.setItem('mh_user', JSON.stringify(res.user));
-      } catch {
-        // ignore
-      }
       toast(`Đã đăng nhập: ${res.user.name}`, 'info');
     },
     [toast]
@@ -291,11 +354,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setAuthToken(null);
     setUser(null);
-    try {
-      localStorage.removeItem('mh_user');
-    } catch {
-      // ignore
-    }
     toast('Đã đăng xuất', 'info');
   }, [toast]);
 
@@ -316,7 +374,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveBranchId,
         bootstrap,
         loadingBootstrap,
-        refreshBootstrap,
+        bootstrapSource,
+        backendOnline,
+        bootstrapError,
+        lastSyncedAt,
+        refreshBootstrap: () => refreshBootstrap(0),
         cart,
         cartOpen,
         setCartOpen,

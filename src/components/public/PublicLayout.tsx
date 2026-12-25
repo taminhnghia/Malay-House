@@ -31,6 +31,8 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
     cartCount,
     cartSubtotal,
     updateCartQty,
+    backendOnline,
+    refreshBootstrap,
   } = useApp();
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -47,6 +49,20 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F4] text-[#252522]">
+      {!backendOnline && (
+        <div className="bg-[#78482F] text-[#F1E7D3] text-[12px] px-4 py-1.5 flex items-center justify-center gap-3 text-center no-print">
+          <span>
+            Đang hiển thị nội dung dự phòng · Đặt bàn & đặt món trực tuyến sẽ đồng bộ khi máy chủ khả dụng.
+          </span>
+          <button
+            type="button"
+            onClick={() => refreshBootstrap()}
+            className="underline font-medium hover:text-white cursor-pointer shrink-0"
+          >
+            Thử lại
+          </button>
+        </div>
+      )}
       {/* Slim announcement utility bar */}
       {showBanner && (
         <div className="bg-[#23483B] text-[#F1E7D3] text-[12px] h-9 px-4 flex items-center justify-between gap-4 no-print">

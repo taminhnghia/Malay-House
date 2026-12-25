@@ -33,12 +33,28 @@ function getActor(req: express.Request) {
   return { id: 'guest', name: 'Guest Visitor', email: 'guest@local', role: 'customer' as Role };
 }
 
+const IS_PRODUCTION = process.env.APP_MODE === 'production';
+const CONFIGURED_TAX_RATE = (() => {
+  const parsed = Number(process.env.DEFAULT_TAX_RATE);
+  return Number.isFinite(parsed) && parsed >= 0 && parsed <= 0.25 ? parsed : 0.08;
+})();
+
 function requireStaff(req: express.Request, res: express.Response, next: express.NextFunction) {
   const actor = getActor(req);
-  if (actor.role === 'customer') {
+  if (actor.id === 'guest' || actor.role === 'customer') {
     return res.status(403).json({ error: 'Vui lòng đăng nhập tài khoản quản trị Malay House 360.' });
   }
   next();
+}
+
+function requireRoles(roles: Role[]) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const actor = getActor(req);
+    if (actor.id === 'guest' || !roles.includes(actor.role)) {
+      return res.status(403).json({ error: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.' });
+    }
+    next();
+  };
 }
 
 // ==========================================
@@ -66,17 +82,57 @@ app.get('/api/bootstrap', (_req, res) => {
       qrCode: t.qrCode,
     })),
     demoNote: db.demoNote,
+    mode: IS_PRODUCTION ? 'production' : 'demo',
   });
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', time: new Date().toISOString() });
+  const db = getDb();
+  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+  res.json({
+    status: 'ok',
+    time: new Date().toISOString(),
+    mode: IS_PRODUCTION ? 'production' : 'demo',
+    runtime: 'ok',
+    database: {
+      kind: isServerless ? 'serverless_tmp_json_or_memory' : 'local_json_file',
+      durableForProduction: false,
+      status: 'ready',
+    },
+    demoDataReady: db.branches.length > 0 && db.menuItems.length > 0,
+    integrations: {
+      geminiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY'),
+      supabaseConfigured: Boolean(process.env.SUPABASE_URL),
+      payosConfigured: Boolean(process.env.PAYOS_CLIENT_ID && process.env.PAYOS_API_KEY),
+      smtpConfigured: Boolean(process.env.SMTP_HOST),
+    },
+  });
+});
+
+app.get('/api/ready', (_req, res) => {
+  try {
+    const db = getDb();
+    const ready = db.branches.length > 0 && db.menuItems.length > 0;
+    res.status(ready ? 200 : 503).json({
+      ready,
+      mode: IS_PRODUCTION ? 'production' : 'demo',
+      checks: {
+        branchesLoaded: db.branches.length > 0,
+        menuLoaded: db.menuItems.length > 0,
+      },
+    });
+  } catch {
+    res.status(503).json({ ready: false });
+  }
 });
 
 // ==========================================
 // 2. AUTH & DEMO ROLE ACCESS
 // ==========================================
 app.post('/api/auth/demo-login', (req, res) => {
+  if (IS_PRODUCTION) {
+    return res.status(403).json({ error: 'Chế độ đăng nhập demo đã bị vô hiệu hóa trong môi trường Production.' });
+  }
   const schema = z.object({
     role: z.enum([
       'owner',
@@ -122,9 +178,20 @@ app.post('/api/auth/logout', (req, res) => {
 });
 
 app.get('/api/customer/me', (req, res) => {
-  const db = getDb();
   const actor = getActor(req);
-  const custId = actor.customerId || String(req.query.customerId || 'cust-1');
+  if (actor.id === 'guest') {
+    return res.status(401).json({ error: 'Vui lòng đăng nhập để xem hồ sơ thành viên.' });
+  }
+  const db = getDb();
+  const isStaff = actor.role !== 'customer';
+  const requestedId = typeof req.query.customerId === 'string' ? req.query.customerId : undefined;
+  const custId = isStaff ? (requestedId || actor.customerId) : actor.customerId;
+  if (!custId) {
+    return res.status(403).json({ error: 'Không thể truy cập hồ sơ của khách hàng khác.' });
+  }
+  if (!isStaff && requestedId && requestedId !== actor.customerId) {
+    return res.status(403).json({ error: 'Bạn chỉ có thể xem hồ sơ thành viên của chính mình.' });
+  }
   const customer = db.customers.find((c) => c.id === custId);
   if (!customer) return res.status(404).json({ error: 'Không tìm thấy hồ sơ thành viên.' });
   res.json({
@@ -132,7 +199,7 @@ app.get('/api/customer/me', (req, res) => {
     orders: db.orders.filter((o) => o.customerId === customer.id).slice(0, 20),
     reservations: db.reservations.filter((r) => r.customerId === customer.id || r.customerPhone === customer.phone),
     loyaltyTransactions: db.loyaltyTransactions.filter((t) => t.customerId === customer.id),
-    giftCards: db.giftCards,
+    giftCards: isStaff ? db.giftCards : [],
     promotions: db.promotions.filter((p) => p.isActive),
   });
 });
@@ -143,9 +210,16 @@ app.get('/api/customer/me', (req, res) => {
 app.get('/api/reservations/availability', (req, res) => {
   const db = getDb();
   const branchId = String(req.query.branchId || 'br-q1');
+  const branch = db.branches.find((b) => b.id === branchId && b.isActive);
+  if (!branch) return res.status(404).json({ error: 'Chi nhánh không tồn tại.' });
+
   const date = String(req.query.date || new Date().toISOString().slice(0, 10));
-  const partySize = Number(req.query.partySize || 2);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ error: 'Ngày đặt bàn không hợp lệ.' });
+  }
+  const partySize = Math.max(1, Math.min(30, Number(req.query.partySize || 2)));
   const zone = String(req.query.zone || 'any');
+  const durationMin = partySize >= 8 ? 120 : 90;
 
   const slots = ['11:00', '11:30', '12:00', '12:30', '13:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30'];
   const candidateTables = db.tables.filter(
@@ -154,7 +228,7 @@ app.get('/api/reservations/availability', (req, res) => {
 
   const result = slots.map((time) => {
     const freeTables = candidateTables.filter(
-      (t) => !hasReservationConflict(db, { branchId, date, time, durationMin: 90, tableId: t.id })
+      (t) => !hasReservationConflict(db, { branchId, date, time, durationMin, tableId: t.id })
     );
     return {
       time,
@@ -162,16 +236,39 @@ app.get('/api/reservations/availability', (req, res) => {
       freeTableCount: freeTables.length,
     };
   });
-  res.json({ branchId, date, partySize, zone, slots: result });
+  res.json({ branchId, date, partySize, zone, durationMin, slots: result });
 });
 
 app.get('/api/reservations/lookup', (req, res) => {
   const db = getDb();
+  const actor = getActor(req);
+  const isStaff = actor.id !== 'guest' && actor.role !== 'customer';
   const q = String(req.query.q || '').trim().toLowerCase();
   if (!q) return res.json({ reservations: [] });
-  const matches = db.reservations.filter(
-    (r) => r.code.toLowerCase() === q || r.customerPhone.replace(/\s/g, '').includes(q.replace(/\s/g, ''))
-  );
+  const digits = q.replace(/\D/g, '');
+  if (!isStaff && !/^mhb-\d{4,}$/i.test(q) && digits.length < 8) {
+    return res.status(400).json({ error: 'Vui lòng nhập đầy đủ mã đặt bàn (VD: MHB-1234) hoặc số điện thoại tối thiểu 8 chữ số.' });
+  }
+  const matches = db.reservations
+    .filter((r) => r.code.toLowerCase() === q || (digits.length >= 8 && r.customerPhone.replace(/\D/g, '') === digits))
+    .map((r) =>
+      isStaff
+        ? r
+        : {
+            id: r.id,
+            code: r.code,
+            branchId: r.branchId,
+            date: r.date,
+            time: r.time,
+            durationMin: r.durationMin,
+            partySize: r.partySize,
+            seatingZone: r.seatingZone,
+            status: r.status,
+            customerName: r.customerName,
+            depositRequired: r.depositRequired,
+            depositPaid: r.depositPaid,
+          }
+    );
   res.json({ reservations: matches });
 });
 
@@ -194,6 +291,16 @@ app.post('/api/reservations', (req, res) => {
 
   const db = getDb();
   const data = parsed.data;
+  const branch = db.branches.find((b) => b.id === data.branchId && b.isActive);
+  if (!branch) return res.status(400).json({ error: 'Chi nhánh không tồn tại hoặc tạm ngưng nhận đặt bàn.' });
+
+  const [hh, mm] = data.time.split(':').map(Number);
+  const mins = hh * 60 + mm;
+  if (mins < 10 * 60 || mins > 22 * 60) {
+    return res.status(400).json({ error: 'Khung giờ đặt bàn nằm ngoài giờ phục vụ (10:00 – 22:00).' });
+  }
+
+  const durationMin = data.partySize >= 8 ? 120 : 90;
   const candidateTables = db.tables
     .filter(
       (t) =>
@@ -205,23 +312,29 @@ app.post('/api/reservations', (req, res) => {
     .sort((a, b) => a.capacity - b.capacity);
 
   const chosenTable = candidateTables.find(
-    (t) => !hasReservationConflict(db, { branchId: data.branchId, date: data.date, time: data.time, durationMin: 90, tableId: t.id })
+    (t) => !hasReservationConflict(db, { branchId: data.branchId, date: data.date, time: data.time, durationMin, tableId: t.id })
   );
 
-  if (!chosenTable && candidateTables.length > 0) {
-    return res.status(409).json({ error: 'Khung giờ này đã kín bàn phù hợp. Vui lòng chọn giờ khác hoặc khu vực khác.' });
+  if (!chosenTable) {
+    return res.status(409).json({
+      error:
+        candidateTables.length === 0
+          ? 'Chi nhánh hiện không có bàn đủ sức chứa cho số khách và khu vực đã chọn.'
+          : 'Khung giờ này đã kín bàn phù hợp. Vui lòng chọn giờ khác hoặc khu vực khác.',
+    });
   }
 
+  const actor = getActor(req);
   const reservation = {
     id: uid('res'),
-    code: `MHB-${Math.floor(1000 + Math.random() * 9000)}`,
+    code: `MHB-${Math.floor(100000 + Math.random() * 899999)}`,
     branchId: data.branchId,
     date: data.date,
     time: data.time,
-    durationMin: data.partySize >= 8 ? 120 : 90,
+    durationMin,
     partySize: data.partySize,
     seatingZone: data.seatingZone,
-    tableId: chosenTable?.id,
+    tableId: chosenTable.id,
     status: (data.seatingZone === 'vip' || data.partySize >= 8 ? 'pending' : 'confirmed') as 'pending' | 'confirmed',
     customerName: data.customerName,
     customerPhone: data.customerPhone,
@@ -230,18 +343,18 @@ app.post('/api/reservations', (req, res) => {
     specialRequests: data.specialRequests,
     depositRequired: data.seatingZone === 'vip' ? 1000000 : 0,
     depositPaid: 0,
-    customerId: data.customerId,
+    customerId: actor.role === 'customer' ? actor.customerId : data.customerId,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
 
   db.reservations.unshift(reservation);
-  logAudit(db, data.customerName, 'customer', 'CREATE_RESERVATION', 'RESERVATION', reservation.code, `Đặt bàn ${data.date} ${data.time} (${data.partySize} khách)`);
+  logAudit(db, data.customerName, actor.role, 'CREATE_RESERVATION', 'RESERVATION', reservation.code, `Đặt bàn ${data.date} ${data.time} (${data.partySize} khách · ${durationMin}p)`);
   saveDb(db);
-  res.status(201).json({ reservation });
+  res.status(201).json({ reservation, mode: IS_PRODUCTION ? 'production' : 'demo' });
 });
 
-app.patch('/api/reservations/:id/status', (req, res) => {
+app.patch('/api/reservations/:id/status', requireStaff, (req, res) => {
   const schema = z.object({
     status: z.enum(['requested', 'pending', 'confirmed', 'seated', 'completed', 'cancelled', 'no_show']),
     tableId: z.string().optional(),
@@ -330,6 +443,17 @@ app.post('/api/orders', (req, res) => {
 
   const db = getDb();
   const input = parsed.data;
+  const actor = getActor(req);
+  const isStaff = actor.id !== 'guest' && actor.role !== 'customer';
+
+  // Enforce staff authorization for privileged order channels & payment methods
+  const staffOnlyChannels = new Set(['pos', 'staff_assisted', 'catering']);
+  if (staffOnlyChannels.has(input.channel) && !isStaff) {
+    return res.status(403).json({ error: 'Kênh bán hàng này yêu cầu quyền nhân viên.' });
+  }
+  if ((input.paymentMethod === 'cash' || input.paymentMethod === 'corporate_credit') && !isStaff && input.channel !== 'takeaway') {
+    return res.status(403).json({ error: 'Phương thức thanh toán này cần nhân viên xác nhận.' });
+  }
 
   // Idempotency guard
   if (input.idempotencyKey) {
@@ -337,20 +461,32 @@ app.post('/api/orders', (req, res) => {
     if (existing) return res.json({ order: existing, deduplicated: true });
   }
 
-  const branch = db.branches.find((b) => b.id === input.branchId);
+  const branch = db.branches.find((b) => b.id === input.branchId && b.isActive);
   if (!branch) return res.status(400).json({ error: 'Chi nhánh không tồn tại.' });
 
-  // Server-side authoritative pricing calculation
+  // Server-side authoritative pricing & variant/modifier validation
   const orderItems: Order['items'] = [];
   for (const raw of input.items) {
     const product = db.menuItems.find((m) => m.id === raw.menuItemId);
     if (!product || !product.isAvailable) {
       return res.status(400).json({ error: `Món "${product?.name || raw.menuItemId}" hiện không khả dụng.` });
     }
-    const variant = raw.variantId ? product.variants.find((v) => v.id === raw.variantId) : product.variants[0];
-    const mods = (raw.modifierIds || [])
-      .map((mid) => product.modifiers.find((m) => m.id === mid))
-      .filter((m): m is NonNullable<typeof m> => !!m);
+    let variant = product.variants[0];
+    if (raw.variantId) {
+      const matched = product.variants.find((v) => v.id === raw.variantId);
+      if (!matched) {
+        return res.status(400).json({ error: `Phiên bản món không hợp lệ cho "${product.name}".` });
+      }
+      variant = matched;
+    }
+    const mods: NonNullable<(typeof product.modifiers)[number]>[] = [];
+    for (const mid of raw.modifierIds || []) {
+      const matchedMod = product.modifiers.find((m) => m.id === mid);
+      if (!matchedMod) {
+        return res.status(400).json({ error: `Tùy chọn thêm không hợp lệ cho "${product.name}".` });
+      }
+      mods.push(matchedMod);
+    }
 
     const unitPrice = product.price + (variant?.priceDelta || 0) + mods.reduce((s, m) => s + m.priceDelta, 0);
     orderItems.push({
@@ -377,56 +513,69 @@ app.post('/api/orders', (req, res) => {
     });
   }
 
-  // Promo voucher check
+  // Promo voucher check (usage count only incremented after all validations succeed)
   let discountAmount = 0;
-  let appliedVoucher: string | undefined;
+  let appliedPromo: (typeof db.promotions)[number] | undefined;
   if (input.voucherCode) {
     const promo = db.promotions.find((p) => p.code.toUpperCase() === input.voucherCode!.toUpperCase() && p.isActive);
     if (!promo) return res.status(400).json({ error: 'Mã ưu đãi không tồn tại hoặc đã hết hạn.' });
     if (subtotal < promo.minOrder) {
       return res.status(400).json({ error: `Mã ${promo.code} áp dụng cho đơn từ ${promo.minOrder.toLocaleString('vi-VN')}đ.` });
     }
-    discountAmount = promo.discountType === 'percent' ? Math.round((subtotal * promo.discountValue) / 100) : promo.discountValue;
-    promo.usageCount += 1;
-    appliedVoucher = promo.code;
+    discountAmount = Math.min(
+      subtotal,
+      promo.discountType === 'percent' ? Math.round((subtotal * promo.discountValue) / 100) : promo.discountValue
+    );
+    appliedPromo = promo;
   }
 
-  // Loyalty redemption check
+  // Loyalty redemption check (strict identity verification)
   let loyaltyDiscount = 0;
   let redeemedPts = 0;
-  if (input.loyaltyPointsToRedeem > 0 && input.customerId) {
-    const cust = db.customers.find((c) => c.id === input.customerId);
-    if (cust && cust.pointsBalance >= input.loyaltyPointsToRedeem) {
-      redeemedPts = input.loyaltyPointsToRedeem;
-      loyaltyDiscount = Math.min(subtotal - discountAmount, redeemedPts * 1000);
-      cust.pointsBalance -= redeemedPts;
-      db.loyaltyTransactions.unshift({
-        id: uid('ltx'),
-        customerId: cust.id,
-        type: 'redeem',
-        pointsDelta: -redeemedPts,
-        referenceId: 'PENDING',
-        note: 'Đổi điểm thanh toán đơn hàng',
-        createdAt: new Date().toISOString(),
-      });
+  const effectiveCustomerId = isStaff ? input.customerId : actor.customerId;
+  if (input.loyaltyPointsToRedeem > 0) {
+    if (!effectiveCustomerId || (!isStaff && input.customerId && input.customerId !== actor.customerId)) {
+      return res.status(403).json({ error: 'Vui lòng đăng nhập đúng tài khoản thành viên để đổi điểm.' });
     }
+    const cust = db.customers.find((c) => c.id === effectiveCustomerId);
+    if (!cust || cust.pointsBalance < input.loyaltyPointsToRedeem) {
+      return res.status(400).json({ error: 'Số dư điểm thưởng không đủ.' });
+    }
+    redeemedPts = input.loyaltyPointsToRedeem;
+    loyaltyDiscount = Math.min(subtotal - discountAmount, redeemedPts * 1000);
+    cust.pointsBalance -= redeemedPts;
+    db.loyaltyTransactions.unshift({
+      id: uid('ltx'),
+      customerId: cust.id,
+      type: 'redeem',
+      pointsDelta: -redeemedPts,
+      referenceId: 'PENDING',
+      note: 'Đổi điểm thanh toán đơn hàng',
+      createdAt: new Date().toISOString(),
+    });
   }
+
+  if (appliedPromo) appliedPromo.usageCount += 1;
 
   const deliveryFee = input.channel === 'delivery' ? branch.baseDeliveryFee : 0;
   const taxable = Math.max(0, subtotal - discountAmount - loyaltyDiscount);
-  const taxAmount = Math.round(taxable * 0.08);
+  const taxAmount = Math.round(taxable * CONFIGURED_TAX_RATE);
   const totalAmount = taxable + deliveryFee + taxAmount;
 
-  const actor = getActor(req);
+  // CRITICAL: Client-submitted payNow=true can NEVER mark production orders as paid.
+  const canSimulateInstantPaid = !IS_PRODUCTION && input.payNow && input.paymentMethod !== 'cod';
+  const staffConfirmedCash = isStaff && input.payNow && (input.paymentMethod === 'cash' || input.paymentMethod === 'card');
+  const markPaid = staffConfirmedCash || canSimulateInstantPaid;
+
   const order: Order = {
     id: uid('ord'),
     orderNumber: `MH-${26200 + db.orders.length + 1}`,
     idempotencyKey: input.idempotencyKey,
     branchId: input.branchId,
     channel: input.channel,
-    status: input.payNow ? 'confirmed' : 'pending',
+    status: markPaid ? 'confirmed' : 'pending',
     tableId: input.tableId,
-    customerId: input.customerId,
+    customerId: effectiveCustomerId,
     customerName: input.customerName,
     customerPhone: input.customerPhone,
     deliveryAddress: input.deliveryAddress,
@@ -435,18 +584,18 @@ app.post('/api/orders', (req, res) => {
     items: orderItems,
     subtotal,
     discountAmount,
-    voucherCode: appliedVoucher,
+    voucherCode: appliedPromo?.code,
     loyaltyPointsRedeemed: redeemedPts,
     loyaltyDiscount,
     deliveryFee,
     taxAmount,
     totalAmount,
     paymentMethod: input.paymentMethod,
-    paymentStatus: input.payNow && input.paymentMethod !== 'cod' ? 'paid' : 'unpaid',
+    paymentStatus: markPaid ? 'paid' : 'unpaid',
     stockDeducted: false,
     journalPosted: false,
     loyaltyAwarded: false,
-    note: input.note,
+    note: IS_PRODUCTION ? input.note : `${input.note ? `${input.note} · ` : ''}[DEMO ORDER - Thanh toán mô phỏng]`,
     createdBy: actor.name,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -503,7 +652,7 @@ app.post('/api/orders', (req, res) => {
   res.status(201).json({ order, kitchenTickets: tickets });
 });
 
-app.patch('/api/orders/:id/status', (req, res) => {
+app.patch('/api/orders/:id/status', requireStaff, (req, res) => {
   const schema = z.object({
     status: z.enum(['pending', 'confirmed', 'preparing', 'ready', 'served', 'out_for_delivery', 'completed', 'cancelled', 'refunded']),
     refundReason: z.string().optional(),
@@ -1052,7 +1201,10 @@ app.post('/api/admin/intelligence', requireStaff, async (req, res) => {
   res.json({ report });
 });
 
-app.post('/api/admin/demo-reset', requireStaff, (req, res) => {
+app.post('/api/admin/demo-reset', requireRoles(['owner', 'platform_admin']), (req, res) => {
+  if (IS_PRODUCTION) {
+    return res.status(403).json({ error: 'Không thể reset dữ liệu trong môi trường Production.' });
+  }
   const actor = getActor(req);
   const fresh = resetDemoDb();
   logAudit(fresh, actor.name, actor.role, 'DEMO_RESET', 'SYSTEM', 'MH-DEMO', 'Khôi phục toàn bộ dữ liệu mẫu về trạng thái gốc');
@@ -1060,5 +1212,16 @@ app.post('/api/admin/demo-reset', requireStaff, (req, res) => {
   res.json({ ok: true, lastSeededAt: fresh.lastSeededAt });
 });
 
+// Unknown /api/* routes must ALWAYS return JSON 404 (never HTML)
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint không tồn tại.' });
+});
+
+// Global safe JSON error handler (never leaks stack traces to clients)
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('[API Error]', err instanceof Error ? err.message : err);
+  if (res.headersSent) return;
+  res.status(500).json({ error: 'Đã xảy ra lỗi tạm thời trên máy chủ.' });
+});
 
 export default app;

@@ -1,0 +1,1255 @@
+# ULTRA MASTER PROMPT 03
+# MALAY HOUSE – FINAL EXCELLENCE, SYSTEM INTEGRITY & COMMERCIAL LAUNCH
+
+## 01. EXECUTIVE MISSION
+
+Act as a world-class multidisciplinary team of restaurant business consultants, hospitality specialists, brand strategists, enterprise architects, senior full-stack engineers, UI/UX designers, financial experts, cybersecurity engineers, DevOps engineers and quality assurance specialists.
+
+Review, upgrade, complete and prepare the existing MALAY HOUSE application for commercial deployment.
+
+This is the consolidated final development program following UMP01 and UMP02.
+
+Focus exclusively on MALAY HOUSE.
+
+Do not expand into unrelated businesses, external ecosystems or generic marketplaces.
+
+MALAY HOUSE is the public-facing restaurant brand.
+
+MALAY HOUSE 360 is the private restaurant operating system.
+
+The final application must deliver an outstanding restaurant brand experience, complete consumer services, reliable restaurant operations and professional business management.
+
+## 02. COMPLETE REPOSITORY AUDIT
+
+Inspect the actual repository before making changes.
+
+Audit:
+
+- Application architecture.
+- Public routes.
+- Protected routes.
+- Components.
+- Design system.
+- Database schemas.
+- Database migrations.
+- Authentication.
+- Authorization.
+- Business services.
+- API endpoints.
+- External integrations.
+- Environment variables.
+- Localization.
+- Financial calculations.
+- Inventory calculations.
+- Deployment configuration.
+- Existing tests.
+
+Classify every feature as:
+
+- Implemented and verified.
+- Implemented but unverified.
+- Partially implemented.
+- Simulated.
+- Missing.
+- Disabled.
+- Broken.
+
+Create a prioritized remediation plan.
+
+Preserve stable functionality.
+
+Do not rebuild working modules unnecessarily.
+
+Do not stop after the audit. Execute the required improvements.
+
+## 03. FINAL BRAND EXPERIENCE
+
+Review the complete public website from the perspective of a first-time restaurant guest.
+
+The website must immediately communicate:
+
+- Malaysian culinary identity.
+- Premium hospitality.
+- Beautiful food.
+- Restaurant atmosphere.
+- Brand authenticity.
+- Dining experiences.
+- Customer convenience.
+
+Maintain the Modern Malaysian Heritage design direction unless approved brand guidelines specify otherwise.
+
+Use refined typography, cinematic photography, natural materials, editorial layouts and elegant cultural details.
+
+Avoid generic SaaS dashboards, marketplace layouts, excessive gradients and repetitive cards.
+
+Ensure consistent branding across desktop, tablet, mobile, QR ordering, checkout, receipts and customer accounts.
+
+Keep all branding configurable.
+
+## 04. HOMEPAGE CONVERSION OPTIMIZATION
+
+Optimize the homepage for three primary actions:
+
+- Explore the menu.
+- Reserve a table.
+- Order food.
+
+Provide secondary actions for:
+
+- Private dining.
+- Events.
+- Catering.
+- Membership.
+- Gift cards.
+- Restaurant locations.
+
+Improve visual hierarchy, page speed, navigation, mobile usability and content readability.
+
+Create a clear transition from brand discovery to customer action.
+
+Use CMS-controlled sections.
+
+Hide inactive services and incomplete content.
+
+Do not show administrative navigation on the public website.
+
+## 05. OCCASION-BASED DINING DISCOVERY
+
+Create a customer experience discovery section.
+
+Support configurable dining occasions:
+
+- Dining for two.
+- Family dining.
+- Friends gathering.
+- Business lunch.
+- Corporate dining.
+- Birthday celebrations.
+- Anniversaries.
+- Private dining.
+- Group celebrations.
+- Catering.
+- Malaysian culinary discovery.
+- Dining at home.
+
+Each occasion page must provide relevant menu suggestions, available packages, serving sizes, pricing when approved, imagery and appropriate booking or ordering actions.
+
+Connect all recommendations to actual menu availability.
+
+Do not invent available services.
+
+## 06. SMART MENU FINALIZATION
+
+Audit every menu category and product detail page.
+
+Ensure:
+
+- Consistent product photography.
+- Accurate product names.
+- Multilingual descriptions.
+- Correct prices.
+- Available variants.
+- Modifiers.
+- Serving sizes.
+- Spiciness information.
+- Verified allergen information.
+- Availability by branch.
+- Availability by time.
+- Availability by channel.
+- Related dishes.
+- Beverage pairing.
+- Combo recommendations.
+
+Provide editorial browsing and transactional ordering modes.
+
+Use one authoritative menu master dataset.
+
+Ensure CMS, POS, QR ordering, website ordering and delivery menus remain synchronized.
+
+## 07. MEAL BUILDER AND SMART RECOMMENDATIONS
+
+Complete the Meal Builder.
+
+Use actual menu data to recommend meals based on:
+
+- Guest count.
+- Budget.
+- Occasion.
+- Dietary preferences.
+- Spiciness.
+- Serving sizes.
+- Product availability.
+
+Show estimated total cost and price per person.
+
+Allow customers to edit recommendations before checkout.
+
+Implement explainable rule-based recommendations.
+
+Do not require an external AI service for basic recommendations.
+
+Respect dietary exclusions and verified allergen information.
+
+Never guarantee allergy safety without validated restaurant procedures.
+
+## 08. CUSTOMER JOURNEY OPTIMIZATION
+
+Review the following journeys on desktop and mobile:
+
+A. Discover brand → Explore menu → Reserve table.
+
+B. Explore dish → Customize → Cart → Checkout.
+
+C. Select delivery → Address → Menu → Payment → Tracking.
+
+D. Select takeaway → Pickup time → Order → Collection.
+
+E. Select occasion → Event package → Inquiry → Quotation.
+
+F. Scan QR → Browse menu → Order → Request service → Payment.
+
+G. Register membership → Purchase → Earn points → Redeem rewards.
+
+H. Previous order → Reorder → Checkout.
+
+Reduce unnecessary steps.
+
+Allow guest browsing, guest reservations and guest checkout where permitted.
+
+Do not force registration unnecessarily.
+
+## 09. SMART RESERVATION INTEGRITY
+
+Complete the reservation engine.
+
+Validate:
+
+- Branch operating hours.
+- Holiday schedules.
+- Table capacity.
+- Dining zone availability.
+- VIP room availability.
+- Reservation duration.
+- Turnover buffer.
+- Existing reservations.
+- Walk-in occupancy.
+- Waitlist.
+- Deposit requirements.
+- Cancellation rules.
+
+Use transactional concurrency protection.
+
+Implement temporary reservation holds with expiration where required.
+
+Prevent duplicate bookings.
+
+Distinguish pending, confirmed, cancelled, seated, completed and no-show statuses.
+
+Provide secure customer modification and cancellation links.
+
+Never display invented availability.
+
+## 10. UNIFIED ORDER ENGINE
+
+Ensure every sales channel uses the same authoritative order engine.
+
+Channels:
+
+- Website.
+- Mobile PWA.
+- POS.
+- QR table ordering.
+- Delivery.
+- Takeaway.
+- Scheduled pre-order.
+- Staff-assisted orders.
+- Event orders.
+
+Enforce:
+
+- Server-side price validation.
+- Product availability.
+- Valid discounts.
+- Tax rules.
+- Delivery fees.
+- Payment status.
+- Valid order transitions.
+- Duplicate prevention.
+- Audit records.
+
+Preserve historical product, price, discount and tax snapshots.
+
+Do not silently change historical orders when master data changes.
+
+## 11. PAYMENT AND REFUND INTEGRITY
+
+Create a robust payment lifecycle.
+
+Support configured payment methods, partial payments, deposits, split payments, cash payments, bank transfers and supported online payments.
+
+Maintain separate order and payment statuses.
+
+Implement:
+
+- Payment references.
+- Idempotency keys.
+- Verified webhooks.
+- Signature validation.
+- Retry handling.
+- Duplicate prevention.
+- Payment reconciliation.
+- Partial refunds.
+- Full refunds.
+- Authorized voids.
+- Refund approval.
+- Financial reversals.
+
+Never mark an order paid merely because a browser returns from a payment page.
+
+Do not expose payment credentials.
+
+Clearly distinguish simulated and real payments.
+
+## 12. DELIVERY AND PICKUP FINALIZATION
+
+Validate:
+
+- Delivery addresses.
+- Service zones.
+- Branch coverage.
+- Delivery fees.
+- Minimum order.
+- Operating hours.
+- Preparation capacity.
+- Scheduled delivery.
+- Pickup slots.
+- Delivery assignment.
+- Tracking status.
+- Collection confirmation.
+
+Provide map-independent address fallback.
+
+Do not make unsupported delivery-time guarantees.
+
+Prepare integration adapters for third-party delivery providers.
+
+Do not pretend external providers are connected.
+
+## 13. EVENT AND CATERING EXCELLENCE
+
+Complete the event management lifecycle:
+
+Inquiry → Consultation → Quotation → Revision → Approval → Deposit → Confirmation → Preparation → Event → Final settlement.
+
+Support:
+
+- Event capacity.
+- Venue availability.
+- Menu packages.
+- Seating arrangements.
+- Decoration requirements.
+- Equipment requirements.
+- Staff assignments.
+- Event checklists.
+- Additional charges.
+- Customer approvals.
+- Printable quotations.
+- Deposit reconciliation.
+- Final invoices.
+
+Prevent venue and resource conflicts.
+
+Do not treat inquiries as confirmed bookings.
+
+## 14. CUSTOMER 360 AND LOYALTY INTEGRITY
+
+Complete customer profiles and membership.
+
+Maintain:
+
+- Customer consent.
+- Order history.
+- Reservation history.
+- Event history.
+- Favorite dishes.
+- Taste preferences.
+- Membership tier.
+- Points ledger.
+- Voucher history.
+- Gift card ledger.
+- Support history.
+
+Ensure points are awarded only for eligible transactions.
+
+Handle refunds and cancellations according to configured loyalty rules.
+
+Prevent duplicate rewards.
+
+Protect customer personal data.
+
+Provide configurable retention and deletion procedures.
+
+## 15. REVENUE GROWTH ENGINE
+
+Implement configurable growth tools:
+
+- Family meal packages.
+- Business lunch packages.
+- Dining for two.
+- Occasion-based promotions.
+- Seasonal menus.
+- Customer reactivation.
+- Birthday offers.
+- Repeat-order shortcuts.
+- Curated upselling.
+- Food and beverage pairing.
+- Corporate dining.
+- Gift cards.
+- Referral rewards.
+- Feedback recovery.
+
+All promotions must support:
+
+- Start and end dates.
+- Eligibility.
+- Branch restrictions.
+- Channel restrictions.
+- Product restrictions.
+- Usage limits.
+- Minimum order.
+- Stacking rules.
+- Approval.
+- Performance tracking.
+
+Do not apply incompatible promotions together.
+
+Do not automatically add paid products to customer carts.
+
+## 16. POS, KITCHEN AND SERVICE SYNCHRONIZATION
+
+Audit and complete the real-time operational workflow.
+
+Order received → POS or order management → Kitchen routing → Preparation → Quality check → Ready → Service or dispatch → Completion.
+
+Ensure synchronization across:
+
+- POS.
+- Kitchen display.
+- Beverage bar.
+- Waiter workspace.
+- Reception.
+- Table management.
+- Customer order tracking.
+- Delivery workspace.
+
+Implement retry and recovery for interrupted connections.
+
+Prevent duplicate kitchen tickets.
+
+Preserve operational event history.
+
+Provide clear error states and manual recovery tools for authorized staff.
+
+## 17. FLOOR PLAN AND TABLE MANAGEMENT
+
+Complete interactive table operations.
+
+Support:
+
+- Floor plan editing.
+- Dining zones.
+- Table capacity.
+- Table assignment.
+- Reservations.
+- Walk-in guests.
+- Table transfers.
+- Table merging.
+- Split bills.
+- Occupancy.
+- Cleaning.
+- Maintenance.
+
+Ensure reservation, table-session and order records remain consistent.
+
+Do not release an occupied table automatically because a payment failed.
+
+Require authorized operational actions for sensitive transitions.
+
+## 18. RECIPE, INVENTORY AND FOOD COST INTEGRITY
+
+Audit all recipe and stock calculations.
+
+Validate:
+
+- Ingredient units.
+- Unit conversions.
+- Recipe quantities.
+- Yield.
+- Preparation losses.
+- Cooking losses.
+- Portion sizes.
+- Ingredient cost.
+- Packaging cost.
+- Batch consumption.
+- Expiration.
+- Stock transfers.
+- Waste.
+- Stock adjustments.
+
+Use historical cost snapshots.
+
+Prevent duplicate stock movements.
+
+Implement reconciliation between theoretical and actual consumption.
+
+Ensure cancelled or refunded orders do not incorrectly return consumed food to inventory.
+
+Provide configurable negative-stock policies and exception alerts.
+
+## 19. PROCUREMENT AND SUPPLIER RECONCILIATION
+
+Validate the complete procurement lifecycle.
+
+Support:
+
+- Purchase requests.
+- Approval limits.
+- Purchase orders.
+- Partial receipts.
+- Quality inspection.
+- Supplier returns.
+- Supplier invoices.
+- Accounts payable.
+- Payments.
+- Outstanding balances.
+
+Implement purchase order, goods receipt and invoice matching.
+
+Flag discrepancies.
+
+Prevent unauthorized or duplicate supplier payments.
+
+Maintain complete audit history.
+
+## 20. FINANCIAL MANAGEMENT FINALIZATION
+
+Audit all financial calculations and accounting workflows.
+
+Validate:
+
+- Revenue recognition rules.
+- Discounts.
+- Taxes.
+- COGS.
+- Operating expenses.
+- Capital expenditure.
+- Deposits.
+- Refunds.
+- Accounts receivable.
+- Accounts payable.
+- Cash.
+- Bank.
+- Journal entries.
+- General ledger.
+- Cost centers.
+- Profit centers.
+- Financial periods.
+
+Use fixed-precision calculations.
+
+Require balanced journal entries.
+
+Prevent duplicate financial posting.
+
+Use authorized reversals for posted records.
+
+Support period closing and controlled reopening.
+
+Generate consistent:
+
+- Profit and Loss.
+- Balance Sheet.
+- Cash Flow.
+- Gross Profit.
+- EBITDA.
+- Budget versus Actual.
+- Receivable Aging.
+- Payable Aging.
+- Branch Profitability.
+
+Clearly distinguish management accounting from statutory accounting.
+
+Require professional accounting validation before production use.
+
+## 21. AOP AND BUSINESS PLANNING
+
+Complete the financial planning workspace.
+
+Support:
+
+- Monthly operating plans.
+- Annual operating plans.
+- Conservative scenarios.
+- Base scenarios.
+- Growth scenarios.
+- Revenue by channel.
+- Revenue by branch.
+- Guest traffic.
+- Average spending.
+- Food cost.
+- Labor cost.
+- Rent.
+- Marketing.
+- OPEX.
+- CAPEX.
+- Working capital.
+- Cash flow.
+- EBITDA.
+- Break-even.
+- Investment payback.
+- Three-year projections.
+- Five-year projections.
+
+Use linked calculations.
+
+Allow assumption editing and scenario comparison.
+
+Do not hardcode financial results.
+
+Label all demonstration assumptions.
+
+## 22. EXECUTIVE INTELLIGENCE
+
+Build a reliable owner and management dashboard.
+
+Provide:
+
+- Daily sales.
+- Monthly sales.
+- Channel performance.
+- Product performance.
+- Gross profit.
+- EBITDA.
+- Cash position.
+- Food cost.
+- Labor cost.
+- Waste.
+- Table occupancy.
+- Table turnover.
+- Average order value.
+- Reservation conversion.
+- Customer retention.
+- Delivery performance.
+- Marketing performance.
+- Budget variance.
+
+Define each metric explicitly.
+
+Provide drill-down to underlying records.
+
+Ensure dashboard totals reconcile with source transactions.
+
+Do not fabricate AI insights or forecasts.
+
+Show data freshness and reporting periods.
+
+## 23. STAFF, HR AND QUALITY MANAGEMENT
+
+Audit and complete:
+
+- Staff accounts.
+- Roles.
+- Departments.
+- Shift schedules.
+- Attendance.
+- Timesheets.
+- Leave.
+- Training.
+- Payroll assumptions.
+- Service charge allocation.
+- SOP.
+- Daily checklists.
+- Food safety records.
+- Temperature logs.
+- Cleaning logs.
+- Quality inspections.
+- Incident management.
+- Equipment maintenance.
+
+Protect sensitive employee data.
+
+Require professional validation of payroll and regulatory rules.
+
+## 24. CLIENT PROJECT AND HANDOVER WORKSPACE
+
+Complete the consulting project management workspace.
+
+Support:
+
+- Client information.
+- Brand strategy.
+- Brand identity deliverables.
+- Interior design deliverables.
+- Construction milestones.
+- BOQ.
+- Equipment procurement.
+- Project budget.
+- Contractors.
+- Change requests.
+- Client approvals.
+- Acceptance records.
+- Training.
+- Handover.
+- Warranty and support.
+
+Provide a secure client portal.
+
+Separate restaurant operating finances from consulting project finances.
+
+Restrict confidential internal costs.
+
+## 25. MASTER DATA GOVERNANCE
+
+Create centralized master data management.
+
+Include:
+
+- Organization.
+- Branches.
+- Departments.
+- Employees.
+- Roles.
+- Products.
+- Categories.
+- Ingredients.
+- Recipes.
+- Units.
+- Tables.
+- Dining zones.
+- Customers.
+- Suppliers.
+- Warehouses.
+- Payment methods.
+- Tax rules.
+- Chart of accounts.
+- Promotions.
+- Services.
+- Event packages.
+- SOP.
+- Assets.
+
+Implement validation, duplicate detection, status management and controlled import/export.
+
+Support soft deletion where appropriate.
+
+Prevent deletion of master records referenced by historical transactions.
+
+## 26. CMS AND CONTENT GOVERNANCE
+
+Ensure the restaurant can manage its website without editing source code.
+
+Support:
+
+- Content editing.
+- Drafts.
+- Preview.
+- Approval.
+- Publishing.
+- Scheduled publishing.
+- Unpublishing.
+- Version history.
+- Media library.
+- Homepage ordering.
+- SEO metadata.
+- Multilingual content.
+
+Create a content readiness checklist.
+
+Identify missing official brand assets, actual restaurant photographs, approved menu prices, business addresses, opening hours and customer policies.
+
+Do not publish fictional client information as verified business content.
+
+## 27. MULTILINGUAL FINAL AUDIT
+
+Audit every public and private route in:
+
+- Vietnamese.
+- English.
+- Malay.
+- Simplified Chinese.
+- Japanese.
+- Korean.
+
+Vietnamese is the initial default language.
+
+Check:
+
+- Navigation.
+- Buttons.
+- Forms.
+- Validation.
+- Status labels.
+- Reports.
+- Checkout.
+- Notifications.
+- Error messages.
+- Empty states.
+- Documents.
+- Date formats.
+- Currency formats.
+
+Preserve authentic dish names.
+
+Remove unintended mixed-language interface labels.
+
+Provide a missing-translation report.
+
+## 28. SECURITY HARDENING
+
+Perform a complete security review.
+
+Audit:
+
+- Authentication.
+- Session handling.
+- Password reset.
+- Email verification.
+- RBAC.
+- Organization isolation.
+- Branch isolation.
+- Database RLS.
+- API authorization.
+- Input validation.
+- File uploads.
+- Rate limiting.
+- Payment webhooks.
+- Secret management.
+- Audit logging.
+- Customer privacy.
+- Employee privacy.
+
+Protect every private route and sensitive API.
+
+Test unauthorized access attempts.
+
+Do not rely on frontend visibility as an authorization mechanism.
+
+Do not expose service-role credentials or private environment variables.
+
+## 29. DATA BACKUP AND RECOVERY
+
+Prepare a documented backup and recovery strategy.
+
+Include:
+
+- Database backups.
+- Storage backups.
+- Migration history.
+- Recovery procedures.
+- Restore testing.
+- Data retention.
+- Incident recovery.
+- Rollback procedures.
+
+Use available provider capabilities.
+
+Document backup frequency and limitations.
+
+Do not claim successful backup or restoration unless verified.
+
+## 30. PERFORMANCE AND RELIABILITY
+
+Optimize:
+
+- Homepage loading.
+- Menu browsing.
+- Image delivery.
+- Mobile performance.
+- Database queries.
+- Dashboard queries.
+- Pagination.
+- Search.
+- Real-time subscriptions.
+- API latency.
+- Checkout reliability.
+- Reservation concurrency.
+
+Implement appropriate caching.
+
+Do not cache private customer or financial information insecurely.
+
+Use loading states, error boundaries and retry mechanisms.
+
+Provide measured performance results where tooling is available.
+
+## 31. SEO AND LOCAL DISCOVERY
+
+Complete:
+
+- Page titles.
+- Meta descriptions.
+- Canonical URLs.
+- Sitemap.
+- Robots configuration.
+- Open Graph.
+- Social sharing.
+- Multilingual hreflang.
+- Restaurant structured data.
+- Menu structured data where appropriate.
+- Accessible image descriptions.
+- Local restaurant information.
+
+Use verified business information only.
+
+Keep demo environments non-indexable.
+
+Prepare analytics events for menu views, reservation attempts, confirmed bookings, cart additions, completed orders and event inquiries.
+
+Respect privacy and consent requirements.
+
+## 32. CENTRALIZED INTEGRATION CENTER
+
+Prepare all external services in one centralized configuration workspace.
+
+Include:
+
+- Supabase database.
+- Supabase Auth.
+- Supabase Storage.
+- Supabase Realtime.
+- PayOS.
+- SMTP or email provider.
+- Maps.
+- AI provider.
+- Electronic invoicing.
+- Accounting integration.
+- Delivery integration.
+- Receipt printers.
+- Kitchen printers.
+- Analytics.
+- Monitoring.
+
+For every integration document:
+
+- Purpose.
+- Required account.
+- Required credentials.
+- Environment variables.
+- Configuration steps.
+- Webhook URLs.
+- Test procedures.
+- Connection status.
+- Error handling.
+- Production dependencies.
+- Estimated or provider-confirmed costs where available.
+
+Keep credentials server-side.
+
+Do not require optional integrations merely to access the demonstration website.
+
+Do not fabricate successful integration tests.
+
+## 33. DEMO, STAGING AND PRODUCTION ISOLATION
+
+Maintain separate environments.
+
+DEMO:
+
+- Fictional master data.
+- Simulated payments.
+- Simulated notifications.
+- Safe demo accounts.
+- Clearly labeled demo content.
+- Resettable demonstration records.
+
+STAGING:
+
+- Production-like configuration.
+- Restricted access.
+- Test transactions.
+- Integration verification.
+- Acceptance testing.
+
+PRODUCTION:
+
+- Approved business content.
+- Real customer accounts.
+- Verified business information.
+- Secure credentials.
+- Actual payment configuration.
+- Approved operational rules.
+- No fictional transactions.
+- No public administrator credentials.
+
+Do not allow demo data to contaminate production.
+
+## 34. COMPLETE TEST MATRIX
+
+Create and execute tests for:
+
+T01. Public homepage.
+
+T02. Navigation and all public routes.
+
+T03. Mobile responsiveness.
+
+T04. Menu and product details.
+
+T05. Reservation availability.
+
+T06. Concurrent reservations.
+
+T07. Guest checkout.
+
+T08. Customer registration.
+
+T09. Cart calculations.
+
+T10. Discount eligibility.
+
+T11. Delivery zones.
+
+T12. Scheduled pickup.
+
+T13. Payment verification.
+
+T14. Duplicate payment prevention.
+
+T15. Refunds.
+
+T16. POS transactions.
+
+T17. Kitchen synchronization.
+
+T18. QR table sessions.
+
+T19. Table transfers.
+
+T20. Split bills.
+
+T21. Inventory consumption.
+
+T22. Stock adjustments.
+
+T23. Procurement matching.
+
+T24. Supplier payments.
+
+T25. Accounting balance.
+
+T26. Financial reversals.
+
+T27. Loyalty earning.
+
+T28. Loyalty redemption.
+
+T29. Event quotation.
+
+T30. Event deposits.
+
+T31. CMS publishing.
+
+T32. Multilingual consistency.
+
+T33. Authorization.
+
+T34. Organization isolation.
+
+T35. Branch isolation.
+
+T36. Secure file uploads.
+
+T37. Financial dashboard reconciliation.
+
+T38. AOP calculations.
+
+T39. Backup and recovery procedures.
+
+T40. Production build and deployment.
+
+Record actual results as passed, failed, blocked or not executed.
+
+Do not invent passing tests.
+
+## 35. VERCEL DEPLOYMENT FINALIZATION
+
+Prepare and verify stable deployment.
+
+Check:
+
+- Production build.
+- Type checking.
+- Lint.
+- Environment variables.
+- Database migrations.
+- Server routes.
+- Client routes.
+- Direct navigation.
+- Page refresh.
+- Authentication callbacks.
+- Payment callback routes.
+- Webhook endpoints.
+- Image configuration.
+- Mobile behavior.
+- Error handling.
+- Security headers.
+- Runtime logs.
+
+Deploy when permissions and required configuration are available.
+
+Verify actual deployed routes.
+
+Do not claim successful deployment without evidence.
+
+Prioritize a stable Vercel demonstration before commercial launch.
+
+## 36. CLIENT ACCEPTANCE TESTING
+
+Create a structured UAT workspace.
+
+Acceptance groups:
+
+- Brand and website.
+- Menu and product content.
+- Customer reservations.
+- Online ordering.
+- Delivery and takeaway.
+- Events and catering.
+- POS and kitchen.
+- Inventory and procurement.
+- Finance and accounting.
+- Customer membership.
+- HR and operations.
+- Security.
+- Performance.
+- Localization.
+- Administration.
+- Project handover.
+
+Allow authorized client representatives to record feedback, defects, approvals and acceptance status.
+
+Do not automatically approve deliverables on behalf of the client.
+
+## 37. COMMERCIAL HANDOVER PACKAGE
+
+Prepare:
+
+- System overview.
+- Feature matrix.
+- Website administration guide.
+- CMS guide.
+- Customer service guide.
+- POS guide.
+- Kitchen guide.
+- Reservation guide.
+- Inventory guide.
+- Procurement guide.
+- Finance guide.
+- HR guide.
+- Owner dashboard guide.
+- Integration setup guide.
+- Security guide.
+- Backup and recovery guide.
+- Training materials.
+- UAT checklist.
+- Production launch checklist.
+- Support and maintenance documentation.
+
+Provide printable and exportable documents where practical.
+
+## 38. GO-LIVE CONTROL
+
+Create a production readiness dashboard.
+
+Required launch conditions:
+
+- Approved brand identity.
+- Approved public content.
+- Verified restaurant information.
+- Approved menu and prices.
+- Approved service policies.
+- Validated reservation rules.
+- Validated ordering rules.
+- Secure production authentication.
+- Verified payment integration when enabled.
+- Verified customer notifications when enabled.
+- Validated inventory rules.
+- Validated financial rules.
+- Passed critical security tests.
+- Passed critical end-to-end tests.
+- Backup and recovery readiness.
+- Client acceptance.
+- Staff training.
+
+Do not activate production payments or real customer communications until authorized.
+
+Keep unresolved blocking issues visible.
+
+## 39. POST-LAUNCH OPTIMIZATION
+
+Prepare a 30-day, 60-day and 90-day optimization framework.
+
+Track:
+
+- Website traffic.
+- Menu engagement.
+- Reservation conversion.
+- Order conversion.
+- Average order value.
+- Repeat purchases.
+- Customer feedback.
+- Preparation time.
+- Service response time.
+- Delivery performance.
+- Food cost.
+- Waste.
+- Labor productivity.
+- Marketing effectiveness.
+- Financial performance.
+
+Provide actionable recommendations based on actual collected data.
+
+Do not fabricate post-launch results.
+
+## 40. FINAL EXECUTION AND REPORTING
+
+Execute the complete upgrade.
+
+Prioritize:
+
+P0 – Critical security, data integrity and broken workflows.
+
+P1 – Premium public brand experience and customer transactions.
+
+P2 – Restaurant operations and business management.
+
+P3 – Advanced customer experience and growth tools.
+
+P4 – Performance, integrations and commercial handover.
+
+Parallelize independent work without compromising dependencies.
+
+At completion, provide:
+
+1. Repository audit summary.
+2. Implemented improvements.
+3. Fixed defects.
+4. Updated routes.
+5. Database migrations.
+6. Verified business workflows.
+7. Actual test results.
+8. Build status.
+9. Deployment status.
+10. Integration requirements.
+11. Remaining limitations.
+12. Production blockers.
+13. Client acceptance checklist.
+14. Final production readiness assessment.
+
+Do not report the project as complete merely because all pages exist.
+
+The final system must be visually outstanding, operationally reliable, financially consistent, secure and suitable for professional client acceptance.
+
+MALAY HOUSE must remain the center of every implementation decision.
+
+Execute now.
