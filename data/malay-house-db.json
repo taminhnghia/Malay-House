@@ -2966,7 +2966,7 @@
       "category": "protein",
       "unit": "kg",
       "unitCost": 265000,
-      "stockQty": 42,
+      "stockQty": 41.849,
       "minStock": 15,
       "safetyStock": 10,
       "warehouse": "Kho lạnh Trung tâm",
@@ -3026,7 +3026,7 @@
       "category": "dry_goods",
       "unit": "kg",
       "unitCost": 32000,
-      "stockQty": 160,
+      "stockQty": 159.878,
       "minStock": 50,
       "safetyStock": 25,
       "warehouse": "Kho khô Q1",
@@ -3056,7 +3056,7 @@
       "category": "dairy_coconut",
       "unit": "l",
       "unitCost": 58000,
-      "stockQty": 22,
+      "stockQty": 21.918,
       "minStock": 25,
       "safetyStock": 12,
       "warehouse": "Kho mát Q1",
@@ -3071,7 +3071,7 @@
       "category": "spice",
       "unit": "kg",
       "unitCost": 135000,
-      "stockQty": 16,
+      "stockQty": 15.947,
       "minStock": 12,
       "safetyStock": 6,
       "warehouse": "Bếp trung tâm",
@@ -3161,7 +3161,7 @@
       "category": "produce",
       "unit": "kg",
       "unitCost": 48000,
-      "stockQty": 18,
+      "stockQty": 17.967,
       "minStock": 8,
       "safetyStock": 4,
       "warehouse": "Kho mát Q1",
@@ -3376,6 +3376,71 @@
     }
   ],
   "stockMovements": [
+    {
+      "id": "sm-12d877a0",
+      "ingredientId": "ing-pandan",
+      "branchId": "br-q1",
+      "type": "sale_deduction",
+      "qtyDelta": -0.033,
+      "unitCost": 48000,
+      "referenceType": "ORDER",
+      "referenceId": "MH-26351",
+      "note": "Khấu trừ định lượng cho Nasi Lemak Royal Rendang x1",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.636Z"
+    },
+    {
+      "id": "sm-fbe626a0",
+      "ingredientId": "ing-sambal",
+      "branchId": "br-q1",
+      "type": "sale_deduction",
+      "qtyDelta": -0.0525,
+      "unitCost": 135000,
+      "referenceType": "ORDER",
+      "referenceId": "MH-26351",
+      "note": "Khấu trừ định lượng cho Nasi Lemak Royal Rendang x1",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.636Z"
+    },
+    {
+      "id": "sm-22d0b079",
+      "ingredientId": "ing-coconut",
+      "branchId": "br-q1",
+      "type": "sale_deduction",
+      "qtyDelta": -0.0824,
+      "unitCost": 58000,
+      "referenceType": "ORDER",
+      "referenceId": "MH-26351",
+      "note": "Khấu trừ định lượng cho Nasi Lemak Royal Rendang x1",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.636Z"
+    },
+    {
+      "id": "sm-261d58c8",
+      "ingredientId": "ing-rice",
+      "branchId": "br-q1",
+      "type": "sale_deduction",
+      "qtyDelta": -0.1224,
+      "unitCost": 32000,
+      "referenceType": "ORDER",
+      "referenceId": "MH-26351",
+      "note": "Khấu trừ định lượng cho Nasi Lemak Royal Rendang x1",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.636Z"
+    },
+    {
+      "id": "sm-0705471c",
+      "ingredientId": "ing-beef",
+      "branchId": "br-q1",
+      "type": "sale_deduction",
+      "qtyDelta": -0.1512,
+      "unitCost": 265000,
+      "referenceType": "ORDER",
+      "referenceId": "MH-26351",
+      "note": "Khấu trừ định lượng cho Nasi Lemak Royal Rendang x1",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.636Z"
+    },
     {
       "id": "sm-1",
       "ingredientId": "ing-beef",
@@ -3956,6 +4021,46 @@
     }
   ],
   "orders": [
+    {
+      "id": "ord-c1564a23",
+      "orderNumber": "MH-26351",
+      "idempotencyKey": "ump06-test-1798200972625",
+      "branchId": "br-q1",
+      "channel": "takeaway",
+      "status": "confirmed",
+      "customerName": "UMP06 Smoke Test",
+      "customerPhone": "0909123456",
+      "items": [
+        {
+          "id": "oi-1d841104",
+          "menuItemId": "item-nl-royal",
+          "name": "Nasi Lemak Royal Rendang",
+          "unitPrice": 185000,
+          "unitCost": 58000,
+          "qty": 1,
+          "variantName": "Tiêu chuẩn",
+          "modifiers": [],
+          "station": "rice_noodles",
+          "status": "pending"
+        }
+      ],
+      "subtotal": 185000,
+      "discountAmount": 0,
+      "loyaltyPointsRedeemed": 0,
+      "loyaltyDiscount": 0,
+      "deliveryFee": 0,
+      "taxAmount": 14800,
+      "totalAmount": 199800,
+      "paymentMethod": "bank_qr",
+      "paymentStatus": "paid",
+      "stockDeducted": true,
+      "journalPosted": true,
+      "loyaltyAwarded": false,
+      "note": "[DEMO ORDER - Thanh toán mô phỏng]",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.636Z",
+      "updatedAt": "2026-12-25T12:16:12.636Z"
+    },
     {
       "id": "ord-1",
       "orderNumber": "MH-26000",
@@ -12216,6 +12321,34 @@
   ],
   "kitchenTickets": [
     {
+      "id": "kds-d5d0f859",
+      "ticketNumber": "KDS-104",
+      "orderId": "ord-c1564a23",
+      "orderNumber": "MH-26351",
+      "branchId": "br-q1",
+      "channel": "takeaway",
+      "tableCode": "PKP",
+      "station": "rice_noodles",
+      "priority": "high",
+      "allergens": [
+        "peanuts",
+        "fish",
+        "egg"
+      ],
+      "items": [
+        {
+          "orderItemId": "oi-1d841104",
+          "name": "Nasi Lemak Royal Rendang",
+          "qty": 1,
+          "modifiers": []
+        }
+      ],
+      "status": "new",
+      "targetMinutes": 14,
+      "createdAt": "2026-12-25T12:16:12.636Z",
+      "updatedAt": "2026-12-25T12:16:12.636Z"
+    },
+    {
       "id": "kds-1",
       "ticketNumber": "KDS-101",
       "orderId": "ord-1",
@@ -13056,7 +13189,7 @@
       "code": "1120",
       "name": "Tiền gửi ngân hàng",
       "type": "asset",
-      "balance": 482000000
+      "balance": 482199800
     },
     {
       "code": "1310",
@@ -13068,7 +13201,7 @@
       "code": "1520",
       "name": "Hàng tồn kho nguyên liệu",
       "type": "asset",
-      "balance": 112600000
+      "balance": 112542000
     },
     {
       "code": "2110",
@@ -13080,7 +13213,7 @@
       "code": "2210",
       "name": "Thuế GTGT phải nộp",
       "type": "liability",
-      "balance": 18400000
+      "balance": 18414800
     },
     {
       "code": "3110",
@@ -13098,13 +13231,13 @@
       "code": "4120",
       "name": "Doanh thu giao hàng & Mang đi",
       "type": "revenue",
-      "balance": 24854000
+      "balance": 25039000
     },
     {
       "code": "5110",
       "name": "Giá vốn hàng bán (COGS)",
       "type": "cogs",
-      "balance": 20930000
+      "balance": 20988000
     },
     {
       "code": "6110",
@@ -13132,6 +13265,68 @@
     }
   ],
   "journalEntries": [
+    {
+      "id": "je-23f10ba0",
+      "entryNumber": "JE-2026-0005",
+      "date": "2026-12-25",
+      "branchId": "br-q1",
+      "description": "Kết chuyển giá vốn đơn MH-26351",
+      "referenceType": "ORDER_COGS",
+      "referenceId": "MH-26351",
+      "lines": [
+        {
+          "accountCode": "5110",
+          "accountName": "Giá vốn hàng bán (COGS)",
+          "debit": 58000,
+          "credit": 0
+        },
+        {
+          "accountCode": "1520",
+          "accountName": "Hàng tồn kho nguyên liệu",
+          "debit": 0,
+          "credit": 58000
+        }
+      ],
+      "totalDebit": 58000,
+      "totalCredit": 58000,
+      "status": "posted",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.637Z"
+    },
+    {
+      "id": "je-e0db32b0",
+      "entryNumber": "JE-2026-0004",
+      "date": "2026-12-25",
+      "branchId": "br-q1",
+      "description": "Ghi nhận doanh thu đơn MH-26351 (takeaway)",
+      "referenceType": "ORDER_PAYMENT",
+      "referenceId": "MH-26351",
+      "lines": [
+        {
+          "accountCode": "1120",
+          "accountName": "Tiền gửi ngân hàng",
+          "debit": 199800,
+          "credit": 0
+        },
+        {
+          "accountCode": "4120",
+          "accountName": "Doanh thu giao hàng & Mang đi",
+          "debit": 0,
+          "credit": 185000
+        },
+        {
+          "accountCode": "2210",
+          "accountName": "Thuế GTGT phải nộp",
+          "debit": 0,
+          "credit": 14800
+        }
+      ],
+      "totalDebit": 199800,
+      "totalCredit": 199800,
+      "status": "posted",
+      "createdBy": "Guest Visitor",
+      "createdAt": "2026-12-25T12:16:12.636Z"
+    },
     {
       "id": "je-1",
       "entryNumber": "JE-2026-0001",
@@ -13984,6 +14179,96 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "aud-0f0ee17e",
+      "actorName": "Guest Visitor",
+      "actorRole": "customer",
+      "action": "CREATE_ORDER",
+      "entityType": "ORDER",
+      "entityId": "MH-26351",
+      "details": "Tạo đơn takeaway · 199.800đ",
+      "createdAt": "2026-12-25T12:16:12.647Z"
+    },
+    {
+      "id": "aud-bcda513c",
+      "actorName": "Malay House owner (Demo)",
+      "actorRole": "owner",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-4b9d49a0",
+      "details": "Đăng nhập chế độ Demo vai trò owner",
+      "createdAt": "2026-12-25T12:16:12.598Z"
+    },
+    {
+      "id": "aud-1413910f",
+      "actorName": "Malay House cashier (Demo)",
+      "actorRole": "cashier",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-755775b4",
+      "details": "Đăng nhập chế độ Demo vai trò cashier",
+      "createdAt": "2026-12-25T12:15:59.197Z"
+    },
+    {
+      "id": "aud-bdc69e7e",
+      "actorName": "Malay House consulting partner (Demo)",
+      "actorRole": "consulting_partner",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-1f072a69",
+      "details": "Đăng nhập chế độ Demo vai trò consulting_partner",
+      "createdAt": "2026-12-25T12:15:59.175Z"
+    },
+    {
+      "id": "aud-5c6485b5",
+      "actorName": "Malay House accountant (Demo)",
+      "actorRole": "accountant",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-9c42ca03",
+      "details": "Đăng nhập chế độ Demo vai trò accountant",
+      "createdAt": "2026-12-25T12:15:59.161Z"
+    },
+    {
+      "id": "aud-2bea7eda",
+      "actorName": "Malay House chef (Demo)",
+      "actorRole": "chef",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-ff4cba60",
+      "details": "Đăng nhập chế độ Demo vai trò chef",
+      "createdAt": "2026-12-25T12:15:59.149Z"
+    },
+    {
+      "id": "aud-cf220c13",
+      "actorName": "Malay House cashier (Demo)",
+      "actorRole": "cashier",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-b0da0755",
+      "details": "Đăng nhập chế độ Demo vai trò cashier",
+      "createdAt": "2026-12-25T12:15:59.139Z"
+    },
+    {
+      "id": "aud-9d0d7393",
+      "actorName": "Malay House general manager (Demo)",
+      "actorRole": "general_manager",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-c3d10497",
+      "details": "Đăng nhập chế độ Demo vai trò general_manager",
+      "createdAt": "2026-12-25T12:15:59.128Z"
+    },
+    {
+      "id": "aud-6291479e",
+      "actorName": "Malay House owner (Demo)",
+      "actorRole": "owner",
+      "action": "DEMO_LOGIN",
+      "entityType": "AUTH",
+      "entityId": "usr-2e850e44",
+      "details": "Đăng nhập chế độ Demo vai trò owner",
+      "createdAt": "2026-12-25T12:15:59.115Z"
+    },
     {
       "id": "aud-1",
       "actorName": "System Seed",

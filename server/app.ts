@@ -17,41 +17,197 @@ import {
   uid,
 } from './db.ts';
 import { generateIntelligenceReport } from './gemini.ts';
+import {
+  clearSessionCookie,
+  createSignedSession,
+  DEMO_SESSION_TTL_SECONDS,
+  extractAuthToken,
+  isCsrfSafeForCookieAuth,
+  isSessionSigningConfigured,
+  resolveAppMode,
+  revokeSessionToken,
+  setSessionCookie,
+  verifySignedSession,
+  type SessionActor,
+} from './auth.ts';
+import {
+  getAllowedTabs,
+  getDefaultAdminPath,
+  getPermissionsForRole,
+  hasAnyPermission,
+  hasPermission,
+  projectDatabaseForRole,
+  type Permission,
+} from '../src/shared/rbac.ts';
 import type { Order, Role } from '../src/shared/types.ts';
 
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '5mb' }));
 
-// Simple demo session token store (in production replace with signed JWT/HTTP-only session)
-const sessions = new Map<string, { id: string; name: string; email: string; role: Role; branchId?: string; customerId?: string }>();
+const APP_MODE_INFO = resolveAppMode();
+const APP_MODE = APP_MODE_INFO.mode;
+const IS_PRODUCTION = APP_MODE === 'production';
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-function getActor(req: express.Request) {
-  const token = req.headers.authorization?.replace('Bearer ', '').trim();
-  if (token && sessions.has(token)) return sessions.get(token)!;
-  return { id: 'guest', name: 'Guest Visitor', email: 'guest@local', role: 'customer' as Role };
-}
-
-const IS_PRODUCTION = process.env.APP_MODE === 'production';
 const CONFIGURED_TAX_RATE = (() => {
   const parsed = Number(process.env.DEFAULT_TAX_RATE);
   return Number.isFinite(parsed) && parsed >= 0 && parsed <= 0.25 ? parsed : 0.08;
 })();
 
+const GUEST_ACTOR: SessionActor = {
+  id: 'guest',
+  name: 'Guest Visitor',
+  email: 'guest@local',
+  role: 'customer',
+  authSource: 'guest',
+};
+
+function resolveSessionFromRequest(req: express.Request): {
+  actor: SessionActor;
+  authFailure?: 'expired' | 'invalid' | 'mode_mismatch' | 'revoked' | 'csrf';
+} {
+  const { token, source } = extractAuthToken(req);
+  if (!token || source === 'none') {
+    return { actor: GUEST_ACTOR };
+  }
+
+  // Enforce CSRF check on cookie-authenticated mutations
+  if (source === 'cookie' && !isCsrfSafeForCookieAuth(req)) {
+    return { actor: GUEST_ACTOR, authFailure: 'csrf' };
+  }
+
+  const verified = verifySignedSession(token, APP_MODE);
+  if (!verified.ok) {
+    const failure =
+      verified.reason === 'expired'
+        ? 'expired'
+        : verified.reason === 'mode_mismatch'
+          ? 'mode_mismatch'
+          : verified.reason === 'revoked'
+            ? 'revoked'
+            : 'invalid';
+    return { actor: GUEST_ACTOR, authFailure: failure };
+  }
+
+  const c = verified.claims;
+  return {
+    actor: {
+      id: c.sub,
+      name: c.name,
+      email: c.email,
+      role: c.role,
+      branchId: c.branchId,
+      customerId: c.customerId,
+      jti: c.jti,
+      exp: c.exp,
+      mode: c.mode,
+      authSource: source,
+    },
+  };
+}
+
+function getActor(req: express.Request): SessionActor {
+  return resolveSessionFromRequest(req).actor;
+}
+
+function sendAuthFailure(res: express.Response, authFailure?: string) {
+  if (authFailure === 'expired') {
+    return res.status(401).json({
+      error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      code: 'SESSION_EXPIRED',
+    });
+  }
+  if (authFailure === 'revoked') {
+    return res.status(401).json({
+      error: 'Phiên đăng nhập đã bị đăng xuất. Vui lòng đăng nhập lại.',
+      code: 'SESSION_REVOKED',
+    });
+  }
+  if (authFailure === 'csrf') {
+    return res.status(403).json({
+      error: 'Yêu cầu không hợp lệ do thiếu xác thực nguồn gốc.',
+      code: 'CSRF_REJECTED',
+    });
+  }
+  if (authFailure === 'mode_mismatch') {
+    return res.status(401).json({
+      error: 'Phiên đăng nhập không khớp với môi trường vận hành hiện tại.',
+      code: 'MODE_MISMATCH',
+    });
+  }
+  if (authFailure === 'invalid') {
+    return res.status(401).json({
+      error: 'Phiên đăng nhập không hợp lệ hoặc đã bị thay đổi.',
+      code: 'INVALID_SESSION',
+    });
+  }
+  return res.status(401).json({
+    error: 'Vui lòng đăng nhập tài khoản quản trị Malay House 360.',
+    code: 'AUTH_REQUIRED',
+  });
+}
+
 function requireStaff(req: express.Request, res: express.Response, next: express.NextFunction) {
-  const actor = getActor(req);
-  if (actor.id === 'guest' || actor.role === 'customer') {
-    return res.status(403).json({ error: 'Vui lòng đăng nhập tài khoản quản trị Malay House 360.' });
+  const { actor, authFailure } = resolveSessionFromRequest(req);
+  if (actor.id === 'guest') {
+    return sendAuthFailure(res, authFailure);
+  }
+  if (!hasPermission(actor.role, 'admin.access')) {
+    return res.status(403).json({
+      error: 'Tài khoản hiện tại không có quyền truy cập hệ thống quản trị.',
+      code: 'FORBIDDEN',
+    });
   }
   next();
 }
 
+function requirePermission(permission: Permission) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const { actor, authFailure } = resolveSessionFromRequest(req);
+    if (actor.id === 'guest') {
+      return sendAuthFailure(res, authFailure);
+    }
+    if (!hasPermission(actor.role, permission)) {
+      return res.status(403).json({
+        error: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+        code: 'FORBIDDEN',
+        requiredPermission: permission,
+      });
+    }
+    next();
+  };
+}
+
+function requireAnyPermission(permissions: Permission[]) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const { actor, authFailure } = resolveSessionFromRequest(req);
+    if (actor.id === 'guest') {
+      return sendAuthFailure(res, authFailure);
+    }
+    if (!hasAnyPermission(actor.role, permissions)) {
+      return res.status(403).json({
+        error: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+        code: 'FORBIDDEN',
+      });
+    }
+    next();
+  };
+}
+
 function requireRoles(roles: Role[]) {
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    const actor = getActor(req);
-    if (actor.id === 'guest' || !roles.includes(actor.role)) {
-      return res.status(403).json({ error: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.' });
+    const { actor, authFailure } = resolveSessionFromRequest(req);
+    if (actor.id === 'guest') {
+      return sendAuthFailure(res, authFailure);
+    }
+    if (!roles.includes(actor.role)) {
+      return res.status(403).json({
+        error: 'Tài khoản hiện tại không có quyền thực hiện thao tác này.',
+        code: 'FORBIDDEN',
+      });
     }
     next();
   };
@@ -89,14 +245,19 @@ app.get('/api/bootstrap', (_req, res) => {
 
 app.get('/api/health', (_req, res) => {
   const db = getDb();
-  const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
   res.json({
     status: 'ok',
     time: new Date().toISOString(),
-    mode: IS_PRODUCTION ? 'production' : 'demo',
+    mode: APP_MODE,
+    appModeValid: APP_MODE_INFO.valid,
     runtime: 'ok',
+    auth: {
+      strategy: IS_PRODUCTION ? 'supabase_auth_required' : 'stateless_hmac_demo_session',
+      sessionSigningConfigured: isSessionSigningConfigured(),
+      demoLoginEnabled: !IS_PRODUCTION,
+    },
     database: {
-      kind: isServerless ? 'serverless_tmp_json_or_memory' : 'local_json_file',
+      kind: IS_SERVERLESS ? 'serverless_tmp_json_or_memory' : 'local_json_file',
       durableForProduction: false,
       status: 'ready',
     },
@@ -128,11 +289,45 @@ app.get('/api/ready', (_req, res) => {
 });
 
 // ==========================================
-// 2. AUTH & DEMO ROLE ACCESS
+// 2. AUTH & STATELESS SERVERLESS DEMO SESSION
 // ==========================================
+app.get('/api/auth/session', (req, res) => {
+  const { actor, authFailure } = resolveSessionFromRequest(req);
+  if (actor.id === 'guest') {
+    if (authFailure) {
+      return sendAuthFailure(res, authFailure);
+    }
+    return res.status(401).json({
+      authenticated: false,
+      mode: APP_MODE,
+      code: 'NO_SESSION',
+      error: 'Chưa có phiên đăng nhập.',
+    });
+  }
+  res.json({
+    authenticated: true,
+    user: {
+      id: actor.id,
+      name: actor.name,
+      email: actor.email,
+      role: actor.role,
+      branchId: actor.branchId,
+      customerId: actor.customerId,
+    },
+    permissions: getPermissionsForRole(actor.role),
+    allowedTabs: getAllowedTabs(actor.role),
+    defaultPath: getDefaultAdminPath(actor.role),
+    mode: APP_MODE,
+    expiresAt: actor.exp ? new Date(actor.exp * 1000).toISOString() : undefined,
+  });
+});
+
 app.post('/api/auth/demo-login', (req, res) => {
   if (IS_PRODUCTION) {
-    return res.status(403).json({ error: 'Chế độ đăng nhập demo đã bị vô hiệu hóa trong môi trường Production.' });
+    return res.status(403).json({
+      error: 'Chế độ đăng nhập demo đã bị vô hiệu hóa trong môi trường Production.',
+      code: 'DEMO_DISABLED_IN_PRODUCTION',
+    });
   }
   const schema = z.object({
     role: z.enum([
@@ -156,25 +351,42 @@ app.post('/api/auth/demo-login', (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: 'Dữ liệu đăng nhập không hợp lệ.' });
 
   const db = getDb();
-  const token = uid('sess');
-  const cust = parsed.data.role === 'customer' ? db.customers.find((c) => c.id === (parsed.data.customerId || 'cust-1')) || db.customers[0] : undefined;
+  const cust =
+    parsed.data.role === 'customer'
+      ? db.customers.find((c) => c.id === (parsed.data.customerId || 'cust-1')) || db.customers[0]
+      : undefined;
   const user = {
     id: cust ? cust.id : uid('usr'),
-    name: parsed.data.name || (cust ? cust.fullName : `Malay House ${parsed.data.role.replace('_', ' ')} (Demo)`),
+    name: parsed.data.name || (cust ? cust.fullName : `Malay House ${parsed.data.role.replace(/_/g, ' ')} (Demo)`),
     email: cust ? cust.email : `${parsed.data.role}@demo.malayhouse.local`,
     role: parsed.data.role as Role,
     branchId: 'br-q1',
     customerId: cust?.id,
   };
-  sessions.set(token, user);
+
+  const { token, claims } = createSignedSession(user, { mode: APP_MODE, ttlSeconds: DEMO_SESSION_TTL_SECONDS });
+  setSessionCookie(req, res, token, DEMO_SESSION_TTL_SECONDS);
+
   logAudit(db, user.name, user.role, 'DEMO_LOGIN', 'AUTH', user.id, `Đăng nhập chế độ Demo vai trò ${user.role}`);
   saveDb(db);
-  res.json({ token, user, customer: cust });
+  res.json({
+    token,
+    user,
+    customer: cust,
+    permissions: getPermissionsForRole(user.role),
+    allowedTabs: getAllowedTabs(user.role),
+    defaultPath: getDefaultAdminPath(user.role),
+    mode: APP_MODE,
+    expiresAt: new Date(claims.exp * 1000).toISOString(),
+  });
 });
 
 app.post('/api/auth/logout', (req, res) => {
-  const token = req.headers.authorization?.replace('Bearer ', '').trim();
-  if (token) sessions.delete(token);
+  const { actor } = resolveSessionFromRequest(req);
+  if (actor.jti) {
+    revokeSessionToken(actor.jti, actor.exp);
+  }
+  clearSessionCookie(req, res);
   res.json({ ok: true });
 });
 
@@ -355,7 +567,7 @@ app.post('/api/reservations', (req, res) => {
   res.status(201).json({ reservation, mode: IS_PRODUCTION ? 'production' : 'demo' });
 });
 
-app.patch('/api/reservations/:id/status', requireStaff, (req, res) => {
+app.patch('/api/reservations/:id/status', requirePermission('reservations.manage'), (req, res) => {
   const schema = z.object({
     status: z.enum(['requested', 'pending', 'confirmed', 'seated', 'completed', 'cancelled', 'no_show']),
     tableId: z.string().optional(),
@@ -653,7 +865,7 @@ app.post('/api/orders', (req, res) => {
   res.status(201).json({ order, kitchenTickets: tickets });
 });
 
-app.patch('/api/orders/:id/status', requireStaff, (req, res) => {
+app.patch('/api/orders/:id/status', requireAnyPermission(['orders.manage', 'kds.operate', 'pos.operate']), (req, res) => {
   const schema = z.object({
     status: z.enum(['pending', 'confirmed', 'preparing', 'ready', 'served', 'out_for_delivery', 'completed', 'cancelled', 'refunded']),
     refundReason: z.string().optional(),
@@ -880,14 +1092,35 @@ app.post('/api/support-tickets', (req, res) => {
 // ==========================================
 app.get('/api/admin/overview', requireStaff, (req, res) => {
   const db = getDb();
+  const actor = getActor(req);
   const branchId = String(req.query.branchId || 'all');
+  const scopedDb = projectDatabaseForRole(db, actor.role);
+  const rawAnalytics = computeBusinessAnalytics(db, branchId);
+  const canFinance = hasAnyPermission(actor.role, ['finance.view', 'dashboard.executive', 'aop.view']);
+  const analytics = canFinance
+    ? rawAnalytics
+    : {
+        ...rawAnalytics,
+        totalRevenue: 0,
+        grossProfit: 0,
+        grossMarginPct: 0,
+        wasteCost: 0,
+        revenueByChannel: [],
+        dailySeries: [],
+      };
   res.json({
-    analytics: computeBusinessAnalytics(db, branchId),
-    db,
+    analytics,
+    db: scopedDb,
+    permissions: getPermissionsForRole(actor.role),
+    allowedTabs: getAllowedTabs(actor.role),
+    mode: APP_MODE,
+    persistenceNotice: IS_SERVERLESS
+      ? 'Môi trường Serverless Demo sử dụng bộ nhớ tạm (/tmp). Dữ liệu thay đổi có thể đặt lại khi hệ thống khởi động lại.'
+      : undefined,
   });
 });
 
-app.patch('/api/admin/kds/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/kds/:id', requirePermission('kds.operate'), (req, res) => {
   const schema = z.object({ status: z.enum(['new', 'accepted', 'preparing', 'ready', 'served', 'cancelled']) });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Trạng thái phiếu bếp không hợp lệ.' });
@@ -909,7 +1142,7 @@ app.patch('/api/admin/kds/:id', requireStaff, (req, res) => {
   res.json({ ticket, order: ord });
 });
 
-app.patch('/api/admin/tables/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/tables/:id', requirePermission('floor.manage'), (req, res) => {
   const db = getDb();
   const tbl = db.tables.find((t) => t.id === req.params.id);
   if (!tbl) return res.status(404).json({ error: 'Không tìm thấy bàn.' });
@@ -922,7 +1155,7 @@ app.patch('/api/admin/tables/:id', requireStaff, (req, res) => {
   res.json({ table: tbl });
 });
 
-app.patch('/api/admin/table-requests/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/table-requests/:id', requirePermission('floor.manage'), (req, res) => {
   const db = getDb();
   const tr = db.tableRequests.find((t) => t.id === req.params.id);
   if (!tr) return res.status(404).json({ error: 'Không tìm thấy yêu cầu.' });
@@ -932,7 +1165,7 @@ app.patch('/api/admin/table-requests/:id', requireStaff, (req, res) => {
   res.json({ tableRequest: tr });
 });
 
-app.post('/api/admin/shifts/toggle', requireStaff, (req, res) => {
+app.post('/api/admin/shifts/toggle', requirePermission('shifts.manage'), (req, res) => {
   const db = getDb();
   const actor = getActor(req);
   const openShift = db.shifts.find((s) => s.status === 'open');
@@ -961,7 +1194,7 @@ app.post('/api/admin/shifts/toggle', requireStaff, (req, res) => {
   res.json({ shift });
 });
 
-app.post('/api/admin/stock-movements', requireStaff, (req, res) => {
+app.post('/api/admin/stock-movements', requirePermission('inventory.manage'), (req, res) => {
   const schema = z.object({
     ingredientId: z.string(),
     branchId: z.string().default('br-q1'),
@@ -995,7 +1228,7 @@ app.post('/api/admin/stock-movements', requireStaff, (req, res) => {
   res.status(201).json({ movement: mv, ingredient: ing });
 });
 
-app.post('/api/admin/purchase-orders', requireStaff, (req, res) => {
+app.post('/api/admin/purchase-orders', requirePermission('procurement.manage'), (req, res) => {
   const schema = z.object({
     supplierId: z.string(),
     branchId: z.string().default('br-q1'),
@@ -1027,7 +1260,7 @@ app.post('/api/admin/purchase-orders', requireStaff, (req, res) => {
   res.status(201).json({ purchaseOrder: po });
 });
 
-app.patch('/api/admin/purchase-orders/:id/advance', requireStaff, (req, res) => {
+app.patch('/api/admin/purchase-orders/:id/advance', requirePermission('procurement.manage'), (req, res) => {
   const db = getDb();
   const po = db.purchaseOrders.find((p) => p.id === req.params.id);
   if (!po) return res.status(404).json({ error: 'Không tìm thấy PO.' });
@@ -1094,7 +1327,7 @@ app.patch('/api/admin/purchase-orders/:id/advance', requireStaff, (req, res) => 
   res.json({ purchaseOrder: po });
 });
 
-app.post('/api/admin/journal-entries', requireStaff, (req, res) => {
+app.post('/api/admin/journal-entries', requirePermission('finance.post'), (req, res) => {
   const schema = z.object({
     branchId: z.string().default('br-q1'),
     description: z.string().min(3),
@@ -1121,7 +1354,7 @@ app.post('/api/admin/journal-entries', requireStaff, (req, res) => {
   }
 });
 
-app.patch('/api/admin/events/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/events/:id', requirePermission('events.manage'), (req, res) => {
   const db = getDb();
   const ev = db.eventInquiries.find((e) => e.id === req.params.id);
   if (!ev) return res.status(404).json({ error: 'Không tìm thấy yêu cầu sự kiện.' });
@@ -1132,7 +1365,7 @@ app.patch('/api/admin/events/:id', requireStaff, (req, res) => {
   res.json({ inquiry: ev });
 });
 
-app.patch('/api/admin/menu/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/menu/:id', requirePermission('menu.manage'), (req, res) => {
   const db = getDb();
   const item = db.menuItems.find((m) => m.id === req.params.id);
   if (!item) return res.status(404).json({ error: 'Không tìm thấy món ăn.' });
@@ -1143,7 +1376,7 @@ app.patch('/api/admin/menu/:id', requireStaff, (req, res) => {
   res.json({ menuItem: item });
 });
 
-app.patch('/api/admin/cms', requireStaff, (req, res) => {
+app.patch('/api/admin/cms', requirePermission('cms.manage'), (req, res) => {
   const db = getDb();
   const actor = getActor(req);
   const { heroHeadline, heroSubheadline, announcementBar, showAnnouncementBar, homepageSections, businessLines } = req.body;
@@ -1163,7 +1396,7 @@ app.patch('/api/admin/cms', requireStaff, (req, res) => {
   res.json({ cms: db.cms });
 });
 
-app.patch('/api/admin/sop/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/sop/:id', requirePermission('sop.manage'), (req, res) => {
   const db = getDb();
   const s = db.sopChecklists.find((x) => x.id === req.params.id);
   if (!s) return res.status(404).json({ error: 'Không tìm thấy SOP.' });
@@ -1176,7 +1409,7 @@ app.patch('/api/admin/sop/:id', requireStaff, (req, res) => {
   res.json({ sop: s });
 });
 
-app.patch('/api/admin/projects/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/projects/:id', requirePermission('projects.manage'), (req, res) => {
   const db = getDb();
   const p = db.projectMilestones.find((x) => x.id === req.params.id);
   if (!p) return res.status(404).json({ error: 'Không tìm thấy hạng mục dự án.' });
@@ -1186,7 +1419,7 @@ app.patch('/api/admin/projects/:id', requireStaff, (req, res) => {
   res.json({ milestone: p });
 });
 
-app.patch('/api/admin/tickets/:id', requireStaff, (req, res) => {
+app.patch('/api/admin/tickets/:id', requirePermission('tickets.manage'), (req, res) => {
   const db = getDb();
   const t = db.supportTickets.find((x) => x.id === req.params.id);
   if (!t) return res.status(404).json({ error: 'Không tìm thấy ticket.' });
@@ -1196,7 +1429,7 @@ app.patch('/api/admin/tickets/:id', requireStaff, (req, res) => {
   res.json({ ticket: t });
 });
 
-app.post('/api/admin/intelligence', requireStaff, async (req, res) => {
+app.post('/api/admin/intelligence', requirePermission('intelligence.use'), async (req, res) => {
   const db = getDb();
   const report = await generateIntelligenceReport(db, req.body?.prompt, req.body?.branchId);
   res.json({ report });

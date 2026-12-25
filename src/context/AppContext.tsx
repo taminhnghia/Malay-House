@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { apiFetch, setAuthToken } from '../lib/api.ts';
+import { ApiError, apiFetch, setAuthToken, setUnauthorizedHandler } from '../lib/api.ts';
 import { PUBLIC_FALLBACK_BOOTSTRAP } from '../data/publicFallback.ts';
 import { TRANSLATIONS, type TranslationDict } from '../shared/i18n.ts';
+import type { AdminTabId, Permission } from '../shared/rbac.ts';
 import type {
   AuthUser,
   Branch,
@@ -57,11 +58,26 @@ export interface BootstrapData {
 }
 
 export type BootstrapSource = 'live' | 'cache' | 'bundled';
+export type AuthStatus = 'idle' | 'checking' | 'authenticated' | 'expired' | 'unauthenticated';
 
 interface ToastMsg {
   id: string;
   message: string;
   type: 'success' | 'error' | 'info';
+}
+
+interface SessionResponse {
+  authenticated: boolean;
+  user: AuthUser;
+  permissions: Permission[];
+  allowedTabs: AdminTabId[];
+  defaultPath: string;
+  mode: 'demo' | 'production';
+  expiresAt?: string;
+}
+
+interface DemoLoginResponse extends SessionResponse {
+  token: string;
 }
 
 const BOOTSTRAP_CACHE_KEY = 'mh_public_bootstrap_v1';
@@ -126,7 +142,14 @@ interface AppContextValue {
   favorites: string[];
   toggleFavorite: (id: string) => void;
   user: AuthUser | null;
-  demoLogin: (role: Role, name?: string) => Promise<void>;
+  authStatus: AuthStatus;
+  authError: string | null;
+  permissions: Permission[];
+  allowedTabs: AdminTabId[];
+  sessionExpiresAt: string | null;
+  appMode: 'demo' | 'production';
+  checkSession: () => Promise<boolean>;
+  demoLogin: (role: Role, name?: string) => Promise<{ user: AuthUser; defaultPath: string }>;
   logout: () => Promise<void>;
   toast: (message: string, type?: ToastMsg['type']) => void;
   toasts: ToastMsg[];
@@ -179,8 +202,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return [];
     }
   });
+
   // Authenticated user lives strictly in React state (never persisted in localStorage)
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [authStatus, setAuthStatus] = useState<AuthStatus>('idle');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [allowedTabs, setAllowedTabs] = useState<AdminTabId[]>([]);
+  const [sessionExpiresAt, setSessionExpiresAt] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMsg[]>([]);
   const retryTimerRef = useRef<number | null>(null);
 
@@ -190,6 +219,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((x) => x.id !== id));
     }, 3200);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler((code, message) => {
+      setAuthToken(null);
+      setUser(null);
+      setPermissions([]);
+      setAllowedTabs([]);
+      setSessionExpiresAt(null);
+      setAuthStatus(code === 'SESSION_EXPIRED' || code === 'SESSION_REVOKED' ? 'expired' : 'unauthenticated');
+      setAuthError(message || 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+    });
+    return () => setUnauthorizedHandler(null);
   }, []);
 
   const setLang = useCallback((l: Language) => {
@@ -337,28 +379,94 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setFavorites((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   }, []);
 
+  const checkSession = useCallback(async (): Promise<boolean> => {
+    setAuthStatus('checking');
+    setAuthError(null);
+    try {
+      const res = await apiFetch<SessionResponse>('/api/auth/session', {
+        timeoutMs: 8000,
+        skipAuthEvent: true,
+      });
+      if (res.authenticated && res.user) {
+        setUser(res.user);
+        setPermissions(res.permissions || []);
+        setAllowedTabs(res.allowedTabs || []);
+        setSessionExpiresAt(res.expiresAt || null);
+        setAuthStatus('authenticated');
+        setBackendOnline(true);
+        return true;
+      }
+      setUser(null);
+      setPermissions([]);
+      setAllowedTabs([]);
+      setSessionExpiresAt(null);
+      setAuthStatus('unauthenticated');
+      return false;
+    } catch (err) {
+      setUser(null);
+      setPermissions([]);
+      setAllowedTabs([]);
+      setSessionExpiresAt(null);
+      if (err instanceof ApiError && err.status === 401) {
+        if (err.code === 'SESSION_EXPIRED' || err.code === 'SESSION_REVOKED' || err.code === 'INVALID_SESSION') {
+          setAuthStatus('expired');
+          setAuthError(err.message);
+        } else {
+          setAuthStatus('unauthenticated');
+          setAuthError(null);
+        }
+        return false;
+      }
+      setAuthStatus('unauthenticated');
+      setAuthError(err instanceof Error ? err.message : 'Không thể xác thực phiên làm việc.');
+      return false;
+    }
+  }, []);
+
   const demoLogin = useCallback(
     async (role: Role, name?: string) => {
-      const res = await apiFetch<{ token: string; user: AuthUser }>('/api/auth/demo-login', {
-        method: 'POST',
-        body: JSON.stringify({ role, name }),
-      });
-      setAuthToken(res.token);
-      setUser(res.user);
-      toast(`Đã đăng nhập: ${res.user.name}`, 'info');
+      setAuthError(null);
+      try {
+        const res = await apiFetch<DemoLoginResponse>('/api/auth/demo-login', {
+          method: 'POST',
+          body: JSON.stringify({ role, name }),
+          timeoutMs: 10000,
+          skipAuthEvent: true,
+        });
+        setAuthToken(res.token);
+        setUser(res.user);
+        setPermissions(res.permissions || []);
+        setAllowedTabs(res.allowedTabs || []);
+        setSessionExpiresAt(res.expiresAt || null);
+        setAuthStatus('authenticated');
+        setBackendOnline(true);
+        toast(`Đã đăng nhập: ${res.user.name}`, 'info');
+        return { user: res.user, defaultPath: res.defaultPath || '/admin/dashboard' };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : 'Đăng nhập thất bại. Vui lòng thử lại.';
+        setAuthError(message);
+        toast(message, 'error');
+        throw err;
+      }
     },
     [toast]
   );
 
   const logout = useCallback(async () => {
-    await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    await apiFetch('/api/auth/logout', { method: 'POST', skipAuthEvent: true }).catch(() => {});
     setAuthToken(null);
     setUser(null);
+    setPermissions([]);
+    setAllowedTabs([]);
+    setSessionExpiresAt(null);
+    setAuthStatus('unauthenticated');
+    setAuthError(null);
     toast('Đã đăng xuất', 'info');
   }, [toast]);
 
   const cartCount = useMemo(() => cart.reduce((s, c) => s + c.qty, 0), [cart]);
   const cartSubtotal = useMemo(() => cart.reduce((s, c) => s + c.unitPrice * c.qty, 0), [cart]);
+  const appMode = bootstrap.mode === 'production' ? 'production' : 'demo';
 
   return (
     <AppContext.Provider
@@ -390,6 +498,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         favorites,
         toggleFavorite,
         user,
+        authStatus,
+        authError,
+        permissions,
+        allowedTabs,
+        sessionExpiresAt,
+        appMode,
+        checkSession,
         demoLogin,
         logout,
         toast,
