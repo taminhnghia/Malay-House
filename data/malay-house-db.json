@@ -13875,11 +13875,11 @@
       "events": true,
       "catering": true,
       "gift_cards": true,
-      "retail_products": false,
+      "retail_products": true,
       "loyalty": true,
       "workshops": true,
       "cultural_experiences": true,
-      "franchise": false
+      "franchise": true
     },
     "status": "published",
     "version": 1,
@@ -13952,12 +13952,12 @@
       "id": "int-delivery",
       "name": "GrabFood / ShopeeFood Adapter",
       "category": "Delivery Partners",
-      "status": "disabled",
+      "status": "active_demo",
       "envVars": [
         "DELIVERY_WEBHOOK_SECRET"
       ],
-      "instructions": "Chưa kết nối đối tác giao hàng bên thứ ba. Hệ thống chỉ xử lý giao hàng trực tiếp tại nhà hàng.",
-      "demoMode": false
+      "instructions": "Đang mở chế độ mô phỏng đồng bộ đơn giao hàng bên thứ ba. Cấu hình webhook để kết nối đối tác thực.",
+      "demoMode": true
     },
     {
       "id": "int-printers",
@@ -13984,36 +13984,6 @@
     }
   ],
   "auditLogs": [
-    {
-      "id": "aud-b7547f4e",
-      "actorName": "Malay House owner (Demo)",
-      "actorRole": "owner",
-      "action": "DEMO_LOGIN",
-      "entityType": "AUTH",
-      "entityId": "usr-ece0786a",
-      "details": "Đăng nhập chế độ Demo vai trò owner",
-      "createdAt": "2026-12-25T10:40:00.406Z"
-    },
-    {
-      "id": "aud-45f5c6e3",
-      "actorName": "Malay House owner (Demo)",
-      "actorRole": "owner",
-      "action": "DEMO_LOGIN",
-      "entityType": "AUTH",
-      "entityId": "usr-e5ec235f",
-      "details": "Đăng nhập chế độ Demo vai trò owner",
-      "createdAt": "2026-12-25T10:39:13.193Z"
-    },
-    {
-      "id": "aud-3d459453",
-      "actorName": "Malay House owner (Demo)",
-      "actorRole": "owner",
-      "action": "DEMO_LOGIN",
-      "entityType": "AUTH",
-      "entityId": "usr-9589a6f2",
-      "details": "Đăng nhập chế độ Demo vai trò owner",
-      "createdAt": "2026-12-25T10:37:06.870Z"
-    },
     {
       "id": "aud-1",
       "actorName": "System Seed",

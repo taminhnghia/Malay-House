@@ -51,12 +51,81 @@
   height: 1px;
 }
 
+/* Lightweight GPU-accelerated motion for dynamic dining experience */
+@keyframes mhHeroZoom {
+  0% { transform: scale(1.0); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1.0); }
+}
+
+@keyframes mhMarquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes mhFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mhShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.mh-hero-zoom {
+  animation: mhHeroZoom 22s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mh-fade-up {
+  animation: mhFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mh-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: mhMarquee 36s linear infinite;
+  will-change: transform;
+}
+
+.mh-marquee-wrap:hover .mh-marquee-track {
+  animation-play-state: paused;
+}
+
+.mh-skeleton {
+  background: linear-gradient(90deg, #ede5d4 25%, #f5efe3 50%, #ede5d4 75%);
+  background-size: 200% 100%;
+  animation: mhShimmer 1.4s ease-in-out infinite;
+}
+
+.mh-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mh-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .mh-reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 

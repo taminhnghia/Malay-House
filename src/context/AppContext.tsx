@@ -93,7 +93,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [route, setRoute] = useState<string>(() => window.location.pathname || '/');
+  const [route, setRoute] = useState<string>(() => `${window.location.pathname || '/'}${window.location.search || ''}`);
   const [lang, setLangState] = useState<Language>(() => {
     try {
       const saved = localStorage.getItem('mh_lang') as Language;
@@ -168,7 +168,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   const navigate = useCallback((path: string) => {
-    if (window.location.pathname !== path) {
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (current !== path) {
       window.history.pushState({}, '', path);
     }
     setRoute(path);
@@ -176,7 +177,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, []);
 
   useEffect(() => {
-    const onPop = () => setRoute(window.location.pathname || '/');
+    const onPop = () => setRoute(`${window.location.pathname || '/'}${window.location.search || ''}`);
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);

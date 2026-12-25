@@ -64,14 +64,23 @@ export const AdminShell: React.FC = () => {
       <div className="min-h-screen bg-[#F4F3EF] flex items-center justify-center p-6">
         <div className="max-w-3xl w-full bg-white border border-neutral-200 p-8 md:p-10 space-y-8">
           <div className="flex items-start justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#78482F]">
-                <ShieldCheck className="w-4 h-4" /> Protected Workspace · Demo RBAC Access
+            <div className="flex items-start gap-4">
+              <img
+                src="/avatar.svg"
+                alt="Malay House Avatar"
+                width={56}
+                height={56}
+                className="w-14 h-14 shrink-0 border border-[#B99A5B]/50"
+              />
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#78482F]">
+                  <ShieldCheck className="w-4 h-4" /> Protected Workspace · Demo RBAC Access
+                </div>
+                <h1 className="font-serif-display text-4xl text-[#23483B] mt-1">Malay House 360</h1>
+                <p className="text-sm text-neutral-600 mt-1">
+                  Chọn vai trò trình diễn để truy cập hệ điều hành nhà hàng (không sử dụng dữ liệu khách hàng thật).
+                </p>
               </div>
-              <h1 className="font-serif-display text-4xl text-[#23483B] mt-1">Malay House 360</h1>
-              <p className="text-sm text-neutral-600 mt-1">
-                Chọn vai trò trình diễn để truy cập hệ điều hành nhà hàng (không sử dụng dữ liệu khách hàng thật).
-              </p>
             </div>
             <button type="button" onClick={() => navigate('/')} className="inline-flex items-center gap-1 text-xs text-neutral-600 hover:text-neutral-900 cursor-pointer">
               <ArrowLeft className="w-4 h-4" /> Về Website
@@ -112,9 +121,12 @@ export const AdminShell: React.FC = () => {
     <div className="min-h-screen flex bg-[#F5F5F4] text-neutral-900">
       {/* Sidebar */}
       <aside className="w-60 shrink-0 bg-[#1B332A] text-[#F1E7D3] flex flex-col hidden md:flex no-print">
-        <div className="p-5 border-b border-[#F1E7D3]/10">
-          <div className="font-serif-display text-2xl tracking-wide text-white">MALAY HOUSE 360</div>
-          <div className="text-[11px] text-[#D4BD89] mt-0.5 truncate">{user.role} · Demo</div>
+        <div className="p-5 border-b border-[#F1E7D3]/10 flex items-center gap-2.5">
+          <img src="/logo-mark.svg" alt="Malay House" width={30} height={30} className="w-[30px] h-[30px] shrink-0" />
+          <div className="min-w-0">
+            <div className="font-serif-display text-xl tracking-wide text-white truncate">MALAY HOUSE 360</div>
+            <div className="text-[11px] text-[#D4BD89] mt-0.5 truncate">{user.role} · Demo</div>
+          </div>
         </div>
         <nav className="flex-1 p-3 space-y-1">
           {nav.map((item) => {

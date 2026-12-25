@@ -4,20 +4,61 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#23483B" />
-    <meta name="robots" content="noindex, nofollow" />
     <title>Malay House — Hương vị Malaysia. Trọn vẹn bản sắc.</title>
     <meta
       name="description"
-      content="Malay House — Nhà hàng ẩm thực Malaysia hiện đại mang đậm bản sắc di sản, kết hợp đặt bàn trực tuyến, đặt món và hệ thống vận hành Malay House 360."
+      content="Malay House — Nhà hàng ẩm thực Malaysia hiện đại mang đậm bản sắc di sản, đặt bàn trực tuyến, thực đơn đặc trưng, giao hàng và hệ điều hành Malay House 360."
     />
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <!-- OpenGraph / Social Thumbnail -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Malay House" />
     <meta property="og:title" content="Malay House — Taste the Heritage of Malaysia" />
     <meta
       property="og:description"
-      content="Trải nghiệm ẩm thực & văn hóa Malaysia đương đại cùng đặt bàn thông minh, gợi ý thực đơn và giao hàng trực tuyến."
+      content="Trải nghiệm ẩm thực & văn hóa Malaysia đương đại cùng thực đơn đặc trưng động, đặt bàn thông minh và đặt món trực tuyến."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og-thumbnail.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Malay House — Không gian ẩm thực Malaysia hiện đại" />
+
+    <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="manifest" href="/manifest.json" />
+    <meta name="twitter:title" content="Malay House — Taste the Heritage of Malaysia" />
+    <meta
+      name="twitter:description"
+      content="Trải nghiệm ẩm thực & văn hóa Malaysia đương đại cùng đặt bàn thông minh và giao hàng trực tuyến."
+    />
+    <meta name="twitter:image" content="/og-thumbnail.jpg" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Restaurant",
+        "name": "Malay House",
+        "servesCuisine": "Malaysian",
+        "description": "Nhà hàng ẩm thực Malaysia hiện đại mang đậm bản sắc di sản.",
+        "image": "/og-thumbnail.jpg",
+        "logo": "/avatar.png",
+        "priceRange": "$$"
+      }
+    </script>
+
+    <!-- Performance: Preload LCP hero image & Google Fonts -->
+    <link
+      rel="preload"
+      as="image"
+      href="/src/assets/images/hero_malay_house_1798194347602.jpg"
+      fetchpriority="high"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

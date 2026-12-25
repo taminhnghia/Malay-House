@@ -2,14 +2,14 @@ import React from 'react';
 import { ArrowRight, MapPin, Clock, Phone, UtensilsCrossed, ShoppingBag, Users, Sparkles } from 'lucide-react';
 import { useApp } from '../../context/AppContext.tsx';
 import { pickText } from '../../shared/i18n.ts';
-import { HeritageDivider, HeritageImage, PriceText } from '../ui/Shared.tsx';
+import { HeritageDivider, HeritageImage, PriceText, RevealOnScroll } from '../ui/Shared.tsx';
+import { DynamicSignatureShowcase } from './DynamicSignatureShowcase.tsx';
 
 export const HomePage: React.FC = () => {
-  const { bootstrap, lang, t, navigate, addToCart } = useApp();
+  const { bootstrap, lang, t, navigate } = useApp();
   if (!bootstrap) return null;
 
   const { cms, menuItems, categories, culturalRegions, eventPackages, promotions, branches } = bootstrap;
-  const signatures = menuItems.filter((m) => m.isSignature && m.isAvailable).slice(0, 6);
   const enabledSections = [...cms.homepageSections]
     .filter((s) => s.enabled)
     .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -19,12 +19,13 @@ export const HomePage: React.FC = () => {
       case 'hero':
         return (
           <section key="hero" className="relative min-h-[76vh] md:min-h-[82vh] flex items-end overflow-hidden bg-[#1A372D]">
-            <div className="absolute inset-0">
+            <div className="absolute inset-0 overflow-hidden">
               <HeritageImage
                 src={cms.heroImageUrl}
                 alt="Malay House Dining Room"
                 loading="eager"
-                className="w-full h-full object-cover object-center"
+                fetchPriority="high"
+                className="w-full h-full object-cover object-center mh-hero-zoom"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#162922]/90 via-[#162922]/45 to-[#162922]/25" />
             </div>
@@ -141,68 +142,9 @@ export const HomePage: React.FC = () => {
 
       case 'signature_dishes':
         return (
-          <section key="signature_dishes" className="bg-[#F1E7D3]/45 py-20 md:py-24">
-            <div className="max-w-7xl mx-auto px-5 md:px-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-                <div>
-                  <p className="text-xs tracking-[0.12em] text-[#78482F] font-medium">
-                    02. {t.menu.signatureOnly}
-                  </p>
-                  <h2 className="mt-2 font-serif-display text-4xl md:text-5xl text-[#23483B]">
-                    {t.home.signatureTitle}
-                  </h2>
-                  <p className="mt-2 text-sm text-[#5C5951] max-w-xl">{t.home.signatureSub}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate('/menu')}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#23483B] hover:text-[#78482F] whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {t.common.viewAll} <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-                {signatures.map((dish) => (
-                  <article key={dish.id} className="group flex flex-col">
-                    <div
-                      onClick={() => navigate('/menu')}
-                      className="aspect-[4/3] overflow-hidden bg-[#23483B]/10 cursor-pointer"
-                    >
-                      <HeritageImage
-                        src={dish.imageUrl}
-                        alt={dish.name}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="pt-4 flex-1 flex flex-col">
-                      <div className="text-xs text-[#78482F] flex items-center gap-2">
-                        <span>{dish.originRegion || 'Malaysia'}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{dish.servingSize}</span>
-                      </div>
-                      <h3 className="mt-1.5 font-serif-display text-2xl font-semibold text-[#252522]">
-                        {pickText(dish.displayName, lang) || dish.name}
-                      </h3>
-                      <p className="mt-1.5 text-sm text-[#5C5951] line-clamp-2 flex-1">
-                        {pickText(dish.description, lang)}
-                      </p>
-                      <div className="mt-4 pt-3 border-t border-[#252522]/10 flex items-center justify-between">
-                        <PriceText amountVnd={dish.price} className="text-base font-semibold text-[#23483B]" />
-                        <button
-                          type="button"
-                          onClick={() => addToCart(dish)}
-                          className="text-xs font-semibold text-[#23483B] border-b border-[#B99A5B] pb-0.5 hover:text-[#78482F] cursor-pointer"
-                        >
-                          {t.common.addToCart}
-                        </button>
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
+          <RevealOnScroll key="signature_dishes">
+            <DynamicSignatureShowcase menuItems={menuItems} categories={categories} />
+          </RevealOnScroll>
         );
 
       case 'menu_categories':
@@ -476,5 +418,16 @@ export const HomePage: React.FC = () => {
     }
   };
 
-  return <div>{enabledSections.map((s) => renderSection(s.id))}</div>;
+  return (
+    <div>
+      {enabledSections.map((s) => {
+        const node = renderSection(s.id);
+        if (!node) return null;
+        if (s.id === 'hero' || s.id === 'quick_actions' || s.id === 'signature_dishes') {
+          return node;
+        }
+        return <RevealOnScroll key={`reveal-${s.id}`}>{node}</RevealOnScroll>;
+      })}
+    </div>
+  );
 };

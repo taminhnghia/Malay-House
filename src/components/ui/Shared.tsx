@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { UtensilsCrossed } from 'lucide-react';
 import { formatMoney } from '../../shared/i18n.ts';
 import { useApp } from '../../context/AppContext.tsx';
@@ -8,8 +8,10 @@ export const HeritageImage: React.FC<{
   alt: string;
   className?: string;
   loading?: 'lazy' | 'eager';
-}> = ({ src, alt, className = 'w-full h-full object-cover', loading = 'lazy' }) => {
+  fetchPriority?: 'high' | 'low' | 'auto';
+}> = ({ src, alt, className = 'w-full h-full object-cover', loading = 'lazy', fetchPriority = 'auto' }) => {
   const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(loading === 'eager');
 
   if (!src || failed) {
     return (
@@ -29,10 +31,46 @@ export const HeritageImage: React.FC<{
       src={src}
       alt={alt}
       loading={loading}
+      decoding="async"
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
+      onLoad={() => setLoaded(true)}
       onError={() => setFailed(true)}
-      className={className}
+      className={`${className} transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0 mh-skeleton'}`}
     />
+  );
+};
+
+export const RevealOnScroll: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+}> = ({ children, className = '' }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: '60px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={ref} className={`mh-reveal ${visible ? 'mh-reveal-visible' : ''} ${className}`}>
+      {children}
+    </div>
   );
 };
 

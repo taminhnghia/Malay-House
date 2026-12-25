@@ -14,21 +14,29 @@ import type {
 } from '../src/shared/types.ts';
 import { buildSeedDatabase } from './seed.ts';
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DATA_DIR = IS_SERVERLESS ? path.resolve('/tmp', 'malay-house-data') : path.resolve(process.cwd(), 'data');
 const DB_FILE = path.join(DATA_DIR, 'malay-house-db.json');
 
 let memoryDb: AppDatabase | null = null;
+let fsWritable = true;
 
-function ensureDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+function ensureDir(): boolean {
+  if (!fsWritable) return false;
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    return true;
+  } catch {
+    fsWritable = false;
+    return false;
   }
 }
 
 export function getDb(): AppDatabase {
   if (memoryDb) return memoryDb;
-  ensureDir();
-  if (fs.existsSync(DB_FILE)) {
+  if (ensureDir() && fs.existsSync(DB_FILE)) {
     try {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       memoryDb = JSON.parse(raw) as AppDatabase;
@@ -43,11 +51,16 @@ export function getDb(): AppDatabase {
 }
 
 export function saveDb(db: AppDatabase): void {
-  ensureDir();
   memoryDb = db;
-  const tmpFile = `${DB_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf-8');
-  fs.renameSync(tmpFile, DB_FILE);
+  if (!ensureDir()) return;
+  try {
+    const tmpFile = `${DB_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(db, null, 2), 'utf-8');
+    fs.renameSync(tmpFile, DB_FILE);
+  } catch {
+    // Gracefully stay in-memory on read-only serverless filesystems
+    fsWritable = false;
+  }
 }
 
 export function resetDemoDb(): AppDatabase {

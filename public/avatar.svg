@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="mhBg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#2D5A4A"/>
+      <stop offset="100%" stop-color="#162D25"/>
+    </radialGradient>
+    <linearGradient id="mhGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E5D1A1"/>
+      <stop offset="50%" stop-color="#B99A5B"/>
+      <stop offset="100%" stop-color="#8C6F38"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#mhBg)"/>
+  <!-- Outer double Songket frame -->
+  <rect x="28" y="28" width="456" height="456" stroke="url(#mhGold)" stroke-width="3" stroke-opacity="0.7"/>
+  <rect x="44" y="44" width="424" height="424" stroke="url(#mhGold)" stroke-width="1" stroke-opacity="0.4"/>
+  <!-- Corner diamonds -->
+  <path d="M44 28L56 44L44 60L32 44Z" fill="#B99A5B" fill-opacity="0.8"/>
+  <path d="M468 28L480 44L468 60L456 44Z" fill="#B99A5B" fill-opacity="0.8"/>
+  <path d="M44 452L56 468L44 484L32 468Z" fill="#B99A5B" fill-opacity="0.8"/>
+  <path d="M468 452L480 468L468 484L456 468Z" fill="#B99A5B" fill-opacity="0.8"/>
+  <!-- Center Songket Emblem -->
+  <path d="M256 96L366 206L256 316L146 206L256 96Z" stroke="url(#mhGold)" stroke-width="5" fill="#1A372D" fill-opacity="0.65"/>
+  <path d="M256 122L340 206L256 290L172 206L256 122Z" stroke="#D4BD89" stroke-width="1.5" stroke-opacity="0.5"/>
+  <!-- Roofline & Arch -->
+  <path d="M196 220L256 160L316 220" stroke="#F1E7D3" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M216 210V262H296V210" stroke="#F1E7D3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M238 262V230C238 219 246 212 256 212C266 212 274 219 274 230V262" fill="url(#mhGold)"/>
+  <path d="M256 132L268 144L256 156L244 144Z" fill="#E5D1A1"/>
+  <!-- Brand Wordmark -->
+  <text x="256" y="380" text-anchor="middle" fill="#F1E7D3" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="600" letter-spacing="8">MALAY</text>
+  <text x="256" y="424" text-anchor="middle" fill="#D4BD89" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="500" letter-spacing="14">HOUSE</text>
+</svg>

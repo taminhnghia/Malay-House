@@ -1605,11 +1605,11 @@ export function buildSeedDatabase(): AppDatabase {
     events: true,
     catering: true,
     gift_cards: true,
-    retail_products: false,
+    retail_products: true,
     loyalty: true,
     workshops: true,
     cultural_experiences: true,
-    franchise: false,
+    franchise: true,
   };
 
   const cms: CMSConfig = {
@@ -1680,7 +1680,7 @@ export function buildSeedDatabase(): AppDatabase {
     { id: 'int-payos', name: 'PayOS / VietQR Payment Gateway', category: 'Payments', status: 'not_configured', envVars: ['PAYOS_CLIENT_ID', 'PAYOS_API_KEY', 'PAYOS_CHECKSUM_KEY'], instructions: 'Chế độ mô phỏng an toàn đang bật. Cấu hình biến môi trường khi triển khai thật.', demoMode: true },
     { id: 'int-smtp', name: 'Email & Notification SMTP', category: 'Email', status: 'not_configured', envVars: ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASS'], instructions: 'Không gửi email thực trong môi trường Demo để bảo vệ khách hàng.', demoMode: true },
     { id: 'int-einvoice', name: 'Hóa đơn điện tử (MISA / Viettel / VNPT)', category: 'Statutory & Accounting', status: 'not_configured', envVars: ['EINVOICE_API_URL', 'EINVOICE_TOKEN'], instructions: 'Kế toán quản trị đã tách biệt khỏi hóa đơn điện tử pháp định. Cần rà soát chuyên môn trước khi kích hoạt.', demoMode: true },
-    { id: 'int-delivery', name: 'GrabFood / ShopeeFood Adapter', category: 'Delivery Partners', status: 'disabled', envVars: ['DELIVERY_WEBHOOK_SECRET'], instructions: 'Chưa kết nối đối tác giao hàng bên thứ ba. Hệ thống chỉ xử lý giao hàng trực tiếp tại nhà hàng.', demoMode: false },
+    { id: 'int-delivery', name: 'GrabFood / ShopeeFood Adapter', category: 'Delivery Partners', status: 'active_demo', envVars: ['DELIVERY_WEBHOOK_SECRET'], instructions: 'Đang mở chế độ mô phỏng đồng bộ đơn giao hàng bên thứ ba. Cấu hình webhook để kết nối đối tác thực.', demoMode: true },
     { id: 'int-printers', name: 'Thermal Printer / Kitchen Chime Adapter', category: 'Hardware', status: 'not_configured', envVars: ['ESC_POS_BRIDGE_URL'], instructions: 'Hỗ trợ in hóa đơn/phiếu bếp chuẩn trình duyệt (`window.print()`) không phụ thuộc phần cứng chuyên biệt.', demoMode: true },
     { id: 'int-socivi', name: 'SOCIVI Marketing Automation', category: 'Marketing', status: 'not_configured', envVars: ['SOCIVI_API_ENDPOINT', 'SOCIVI_KEY'], instructions: 'Yêu cầu khách hàng đồng ý nhận tin trước khi gửi chiến dịch thực.', demoMode: true },
   ];

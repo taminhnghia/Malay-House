@@ -6,9 +6,16 @@ import type { MenuItem } from '../../shared/types.ts';
 import { HeritageImage, PriceText } from '../ui/Shared.tsx';
 
 export const MenuPage: React.FC = () => {
-  const { bootstrap, lang, t, addToCart, favorites, toggleFavorite, navigate } = useApp();
+  const { bootstrap, lang, t, addToCart, favorites, toggleFavorite, navigate, route } = useApp();
   const [mode, setMode] = useState<'order' | 'editorial'>('order');
-  const [activeCat, setActiveCat] = useState<string>('all');
+  const [activeCat, setActiveCat] = useState<string>(() => {
+    const qIdx = route.indexOf('?');
+    if (qIdx >= 0) {
+      const cat = new URLSearchParams(route.slice(qIdx + 1)).get('cat');
+      if (cat) return cat;
+    }
+    return 'all';
+  });
   const [search, setSearch] = useState('');
   const [signatureOnly, setSignatureOnly] = useState(false);
   const [favoritesOnly, setFavoritesOnly] = useState(false);

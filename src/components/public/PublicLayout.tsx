@@ -99,13 +99,21 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
       {/* Strict 3-zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-[#FBF9F4]/95 backdrop-blur-sm border-b border-[#252522]/10 no-print">
         <div className="max-w-7xl mx-auto px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark */}
+          {/* Zone 1: Brand Logo Mark + Wordmark */}
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="font-serif-display text-2xl md:text-[26px] font-semibold tracking-[0.04em] text-[#23483B] whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 font-serif-display text-2xl md:text-[26px] font-semibold tracking-[0.04em] text-[#23483B] whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            MALAY HOUSE
+            <img
+              src="/logo-mark.svg"
+              alt="Malay House Logo"
+              width={34}
+              height={34}
+              decoding="async"
+              className="w-8 h-8 md:w-[34px] md:h-[34px] shrink-0 transition-transform duration-300 group-hover:scale-105"
+            />
+            <span>MALAY HOUSE</span>
           </button>
 
           {/* Zone 2: 5 concise single-line text nav links */}
@@ -116,7 +124,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
                 type="button"
                 onClick={() => navigate(item.path)}
                 className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors cursor-pointer border-b ${
-                  route === item.path
+                  route.split('?')[0] === item.path
                     ? 'text-[#23483B] border-[#B99A5B]'
                     : 'border-transparent hover:text-[#23483B] hover:border-[#23483B]/40'
                 }`}
@@ -181,7 +189,10 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
         <div className="heritage-border-top" />
         <div className="max-w-7xl mx-auto px-5 md:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           <div>
-            <div className="font-serif-display text-3xl tracking-wide text-[#F1E7D3]">MALAY HOUSE</div>
+            <div className="flex items-center gap-3">
+              <img src="/logo-mark.svg" alt="Malay House" width={36} height={36} loading="lazy" decoding="async" className="w-9 h-9 shrink-0" />
+              <div className="font-serif-display text-3xl tracking-wide text-[#F1E7D3]">MALAY HOUSE</div>
+            </div>
             <p className="mt-3 text-sm text-[#F1E7D3]/75 leading-relaxed max-w-xs">
               {pickText(bootstrap?.cms.tagline, lang)}
             </p>
