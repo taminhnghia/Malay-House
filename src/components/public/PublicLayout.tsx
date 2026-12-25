@@ -13,7 +13,7 @@ import {
 import { useApp } from '../../context/AppContext.tsx';
 import { LANGUAGE_LABELS, pickText } from '../../shared/i18n.ts';
 import type { Currency, Language } from '../../shared/types.ts';
-import { HeritageImage, PriceText } from '../ui/Shared.tsx';
+import { HeritageImage, PriceText, ScrollProgressBar } from '../ui/Shared.tsx';
 
 export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
@@ -195,6 +195,7 @@ export const PublicLayout: React.FC<{ children: React.ReactNode }> = ({ children
             ))}
           </div>
         )}
+        <ScrollProgressBar />
       </header>
 
       {/* Main Content */}

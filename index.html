@@ -52,11 +52,13 @@
       }
     </script>
 
-    <!-- Performance: Preload LCP hero image & Google Fonts -->
+    <!-- Performance: Preload responsive LCP hero WebP & Google Fonts -->
     <link
       rel="preload"
       as="image"
-      href="/src/assets/images/hero_malay_house_1798194347602.jpg"
+      type="image/webp"
+      imagesrcset="/images/hero_malay_house_1798194347602-640.webp 640w, /images/hero_malay_house_1798194347602-960.webp 960w, /images/hero_malay_house_1798194347602-1280.webp 1280w"
+      imagesizes="100vw"
       fetchpriority="high"
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />

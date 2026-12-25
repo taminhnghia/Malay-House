@@ -62,11 +62,12 @@ function requireRoles(roles: Role[]) {
 // ==========================================
 app.get('/api/bootstrap', (_req, res) => {
   const db = getDb();
+  res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
   res.json({
     cms: db.cms,
     branches: db.branches,
     categories: db.categories,
-    menuItems: db.menuItems,
+    menuItems: db.menuItems.map((m) => ({ ...m, cost: 0 })),
     eventPackages: db.eventPackages,
     promotions: db.promotions.filter((p) => p.isActive),
     culturalRegions: db.culturalRegions,

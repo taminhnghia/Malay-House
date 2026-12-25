@@ -3,13 +3,28 @@ import { UtensilsCrossed } from 'lucide-react';
 import { formatMoney } from '../../shared/i18n.ts';
 import { useApp } from '../../context/AppContext.tsx';
 
+function getWebpSrcSet(src: string): string | null {
+  const match = src.match(/^\/src\/assets\/images\/([a-z0-9_]+)\.jpg$/i);
+  if (!match) return null;
+  const base = `/images/${match[1]}`;
+  return `${base}-640.webp 640w, ${base}-960.webp 960w, ${base}-1280.webp 1280w`;
+}
+
 export const HeritageImage: React.FC<{
   src?: string;
   alt: string;
   className?: string;
   loading?: 'lazy' | 'eager';
   fetchPriority?: 'high' | 'low' | 'auto';
-}> = ({ src, alt, className = 'w-full h-full object-cover', loading = 'lazy', fetchPriority = 'auto' }) => {
+  sizes?: string;
+}> = ({
+  src,
+  alt,
+  className = 'w-full h-full object-cover',
+  loading = 'lazy',
+  fetchPriority = 'auto',
+  sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
+}) => {
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(loading === 'eager');
 
@@ -26,7 +41,9 @@ export const HeritageImage: React.FC<{
     );
   }
 
-  return (
+  const webpSrcSet = getWebpSrcSet(src);
+
+  const imgEl = (
     <img
       src={src}
       alt={alt}
@@ -38,6 +55,15 @@ export const HeritageImage: React.FC<{
       onError={() => setFailed(true)}
       className={`${className} transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0 mh-skeleton'}`}
     />
+  );
+
+  if (!webpSrcSet) return imgEl;
+
+  return (
+    <picture className="block w-full h-full">
+      <source type="image/webp" srcSet={webpSrcSet} sizes={sizes} />
+      {imgEl}
+    </picture>
   );
 };
 
@@ -61,7 +87,7 @@ export const RevealOnScroll: React.FC<{
           observer.disconnect();
         }
       },
-      { threshold: 0.08, rootMargin: '60px' }
+      { threshold: 0.06, rootMargin: '80px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -70,6 +96,41 @@ export const RevealOnScroll: React.FC<{
   return (
     <div ref={ref} className={`mh-reveal ${visible ? 'mh-reveal-visible' : ''} ${className}`}>
       {children}
+    </div>
+  );
+};
+
+export const ScrollProgressBar: React.FC = () => {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+    const update = () => {
+      const scrollTop = window.scrollY || 0;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setProgress(Math.min(1, Math.max(0, scrollTop / maxScroll)));
+    };
+    const onScroll = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="h-[2px] w-full bg-transparent overflow-hidden pointer-events-none"
+    >
+      <div
+        className="h-full bg-[#B99A5B] origin-left transition-transform duration-150 ease-out"
+        style={{ transform: `scaleX(${progress})` }}
+      />
     </div>
   );
 };
