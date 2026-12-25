@@ -1,0 +1,6 @@
+{
+  "name": "Malay House",
+  "description": "Malay House – Modern Malaysian Heritage Restaurant Brand, Digital Dining Commerce, and Malay House 360 Restaurant Operating System.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

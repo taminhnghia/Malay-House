@@ -1,0 +1,16 @@
+{
+  "name": "Malay House",
+  "short_name": "Malay House",
+  "description": "Modern Malaysian Culinary & Cultural Experience — Dining, Reservations & Rewards",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF9F4",
+  "theme_color": "#23483B",
+  "icons": [
+    {
+      "src": "/src/assets/images/dish_nasi_lemak_royal_1798194350344.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    }
+  ]
+}

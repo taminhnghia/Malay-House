@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --color-malay: #23483B;
+  --color-malay-dark: #1A372D;
+  --color-malay-soft: #2D5A4A;
+  --color-gold: #B99A5B;
+  --color-gold-soft: #D4BD89;
+  --color-cream: #F1E7D3;
+  --color-canvas: #FBF9F4;
+  --color-wood: #78482F;
+  --color-charcoal: #252522;
+  --color-ink: #252522;
+  --color-muted: #5C5951;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    color: var(--color-charcoal);
+    background-color: var(--color-canvas);
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid #B99A5B;
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle Malaysian woven songket hairline pattern */
+.heritage-border-top {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #B99A5B 0px,
+    #B99A5B 12px,
+    transparent 12px,
+    transparent 18px
+  );
+  height: 1px;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean print rules for menus, receipts, and event quotations */
+@media print {
+  header, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

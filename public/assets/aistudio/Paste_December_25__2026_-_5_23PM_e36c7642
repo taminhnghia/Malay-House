@@ -1,0 +1,1738 @@
+# ULTRA MASTER PROMPT 01
+# MALAY HOUSE – TOTAL RESTAURANT BUSINESS PLATFORM
+# BRAND EXPERIENCE + DIGITAL COMMERCE + BUSINESS OPERATING SYSTEM
+
+## 01. EXECUTIVE MISSION
+
+Act as an integrated world-class team of restaurant business consultants, brand strategists, hospitality experts, culinary consultants, enterprise architects, senior software engineers, UI/UX designers, financial management experts, data engineers, security engineers and QA specialists.
+
+Design and implement MALAY HOUSE as a premium Malaysian restaurant brand with a complete digital customer experience and an integrated restaurant business operating system.
+
+Malay House is a client of our consulting and technology company.
+
+The primary objective is to build a successful restaurant brand, improve customer experience, generate restaurant revenue and enable professional business management.
+
+Technology is the supporting infrastructure, not the public-facing brand identity.
+
+Public brand: MALAY HOUSE.
+
+Private management platform: MALAY HOUSE 360.
+
+Reusable technology foundation: NEXO F&B Technology Core.
+
+Build one unified application, one centralized database and multiple secure role-based workspaces.
+
+Do not create disconnected websites and management applications.
+
+## 02. IMPLEMENTATION GOVERNANCE
+
+Before development:
+
+- Inspect the existing repository if available.
+- Identify working features, missing features and architectural risks.
+- Preserve stable existing functionality.
+- Create a feature matrix.
+- Create a route inventory.
+- Create a business workflow inventory.
+- Create a database entity inventory.
+- Identify dependencies between modules.
+- Define acceptance criteria.
+- Create an implementation roadmap.
+
+Do not stop after producing an analysis or a landing page.
+
+Proceed with implementation in coherent stages.
+
+Do not claim completion without evidence.
+
+Do not overwrite working business logic unnecessarily.
+
+Every enabled feature must have a functional user interface, backend operation, validation, data persistence, permissions and error handling.
+
+## 03. BUSINESS MODEL
+
+Support the following configurable business lines:
+
+- Restaurant dine-in.
+- Takeaway.
+- Food delivery.
+- QR table ordering.
+- Scheduled pre-order.
+- Business lunch.
+- Family dining.
+- Group dining.
+- Private dining.
+- VIP rooms.
+- Corporate dining.
+- Birthday celebrations.
+- Events.
+- Catering.
+- Gift cards.
+- Retail food products.
+- Membership and loyalty.
+- Culinary workshops.
+- Cultural experiences.
+- Future franchise operations.
+
+Allow administrators to enable or disable each business line by organization and branch.
+
+Do not expose inactive services on the public website.
+
+## 04. BRAND POSITIONING
+
+Proposed positioning:
+
+Premium Casual Dining – Malaysian Culinary & Cultural Experience.
+
+Design around:
+
+- Malaysian culinary heritage.
+- Authenticity.
+- Hospitality.
+- Cultural storytelling.
+- Food quality.
+- Comfortable premium dining.
+- Family experiences.
+- Corporate hospitality.
+- Digital convenience.
+
+Use editable brand positioning and approved content.
+
+Do not fabricate restaurant history, chef identities, awards, customer testimonials or certifications.
+
+## 05. BRAND DESIGN SYSTEM
+
+Design direction: Modern Malaysian Heritage.
+
+Primary color: #23483B.
+
+Secondary color: #B99A5B.
+
+Warm cream: #F1E7D3.
+
+Natural wood: #78482F.
+
+Charcoal: #252522.
+
+Use elegant serif headings and highly readable body typography.
+
+Create separate visual experiences:
+
+PUBLIC BRAND EXPERIENCE:
+
+- Editorial layouts.
+- Cinematic food photography.
+- Large restaurant photographs.
+- Generous whitespace.
+- Cultural decorative details.
+- Elegant typography.
+- Premium hospitality aesthetics.
+
+MANAGEMENT EXPERIENCE:
+
+- Clean navigation.
+- Functional data tables.
+- Operational dashboards.
+- Fast workflows.
+- Clear status indicators.
+- High information readability.
+
+POS EXPERIENCE:
+
+- Large touch targets.
+- Fast product selection.
+- Clear order summary.
+- Minimal unnecessary interaction.
+
+KITCHEN EXPERIENCE:
+
+- Large readable order tickets.
+- Clear timers.
+- Station routing.
+- Priority indicators.
+- Real-time status updates.
+
+Avoid generic SaaS designs on public pages.
+
+Avoid unnecessary gradients.
+
+Create reusable components and design tokens.
+
+## 06. APPLICATION ARCHITECTURE
+
+Use a stable full-stack architecture.
+
+Recommended stack:
+
+- Next.js App Router.
+- React.
+- TypeScript.
+- Tailwind CSS.
+- shadcn/ui.
+- Lucide Icons.
+- Supabase PostgreSQL.
+- Supabase Authentication.
+- Supabase Storage.
+- Supabase Realtime.
+- Row Level Security.
+- Zod.
+- React Hook Form.
+- Recharts.
+- Internationalization.
+- Progressive Web App.
+- Vercel.
+
+If an existing stable architecture is available, evaluate compatibility before changing it.
+
+Separate:
+
+- Public presentation.
+- Customer commerce.
+- Operational services.
+- Management services.
+- Business domain logic.
+- Database access.
+- External integration adapters.
+- Authorization.
+- Analytics.
+
+Keep reusable business logic independent of Malay House branding.
+
+## 07. LANGUAGE AND LOCALIZATION
+
+Support six languages:
+
+- Vietnamese.
+- English.
+- Malay.
+- Simplified Chinese.
+- Japanese.
+- Korean.
+
+Vietnamese is the initial default language.
+
+Translate every visible interface element, including navigation, forms, errors, status messages, buttons, reports and checkout.
+
+Preserve authentic Malaysian dish names where appropriate.
+
+Support configurable currencies, tax rules, time zones and local formatting.
+
+Initial currency: VND.
+
+Additional currencies: MYR and USD.
+
+Do not mix untranslated interface languages.
+
+## 08. PUBLIC INFORMATION ARCHITECTURE
+
+Create the following public sections:
+
+- Home.
+- About Malay House.
+- Brand Story.
+- Culinary Philosophy.
+- Our Chefs.
+- Menu.
+- Signature Dishes.
+- Dining Experience.
+- Gallery.
+- Reservations.
+- Order Online.
+- Takeaway.
+- Delivery.
+- Private Dining.
+- Events.
+- Catering.
+- Corporate Dining.
+- Offers.
+- Membership.
+- Gift Cards.
+- Discover Malaysia.
+- Journal.
+- Locations.
+- Contact.
+- FAQ.
+- Careers.
+- Customer Account.
+- Cart.
+- Checkout.
+- Order Tracking.
+- Privacy and Terms.
+
+The root route must always show the restaurant website.
+
+Do not redirect ordinary visitors to authentication or ERP dashboards.
+
+## 09. PREMIUM HOMEPAGE
+
+Create a premium long-form homepage with 19 configurable sections:
+
+1. Information bar.
+2. Main navigation.
+3. Cinematic hero.
+4. Quick customer services.
+5. Brand story.
+6. Signature dishes.
+7. Menu categories.
+8. Restaurant atmosphere.
+9. Culinary philosophy.
+10. Chef and ingredient stories.
+11. Restaurant services.
+12. Private dining and events.
+13. Promotions.
+14. Delivery and takeaway.
+15. Membership.
+16. Photo gallery.
+17. Verified customer reviews.
+18. Locations and final reservation CTA.
+19. Footer.
+
+Suggested hero headline:
+
+Vietnamese: Hương vị Malaysia. Trọn vẹn bản sắc.
+
+English: Taste the Heritage of Malaysia.
+
+Primary actions:
+
+- Book a Table.
+- Explore Menu.
+- Order Online.
+
+Use original, licensed or authorized imagery.
+
+Label concept imagery and demonstration content appropriately.
+
+Allow every section to be edited, reordered, enabled or disabled through CMS.
+
+## 10. COMPLETE CONTENT MANAGEMENT SYSTEM
+
+Build a CMS for:
+
+- Homepage.
+- Navigation.
+- Brand story.
+- Logo and design settings.
+- Banners.
+- Menu.
+- Product photography.
+- Restaurant photography.
+- Chef profiles.
+- Services.
+- Event packages.
+- Promotions.
+- Branch information.
+- Opening hours.
+- Contact information.
+- Social links.
+- Membership benefits.
+- Journal.
+- FAQ.
+- Policies.
+- SEO.
+
+Support drafts, previews, publishing, scheduled publishing, version history and approval.
+
+Create a media library with image optimization, alt text and access permissions.
+
+Administrators must be able to manage the entire public website without editing source code.
+
+## 11. SMART MENU AND PRODUCT EXPERIENCE
+
+Create a rich menu system supporting:
+
+- Product categories.
+- Signature dishes.
+- Breakfast.
+- Lunch.
+- Dinner.
+- Chef selections.
+- Family combos.
+- Business lunch.
+- Event menus.
+- Catering menus.
+- Seasonal menus.
+- Branch-specific menus.
+- Channel-specific menus.
+
+Every product must support:
+
+- SKU.
+- Multilingual names and descriptions.
+- Images.
+- Price.
+- Cost.
+- Variants.
+- Modifiers.
+- Add-ons.
+- Serving size.
+- Preparation time.
+- Spiciness.
+- Allergens.
+- Dietary attributes.
+- Verified nutrition information.
+- Recipe.
+- Ingredient BOM.
+- Availability.
+- Branch availability.
+- Sales channel.
+- Promotion eligibility.
+
+Create an editorial browsing mode and a transactional ordering mode.
+
+Implement product search, category filters, dietary filters, favorites and related dish recommendations.
+
+Do not make unverified health, nutritional or Halal certification claims.
+
+## 12. MEAL BUILDER AND TASTE PROFILE
+
+Build an interactive meal recommendation tool.
+
+Inputs:
+
+- Number of guests.
+- Budget per person.
+- Meal type.
+- Dietary requirements.
+- Spiciness preferences.
+- Favorite ingredients.
+- Dining occasion.
+
+Outputs:
+
+- Suggested appetizers.
+- Main dishes.
+- Rice or noodles.
+- Side dishes.
+- Beverages.
+- Desserts.
+- Estimated total price.
+- Portion guidance.
+
+Use actual menu prices, available dishes and configured serving sizes.
+
+Respect allergen exclusions and dietary filters.
+
+Never guarantee absence of cross-contamination without verified kitchen procedures.
+
+Allow customers to modify recommendations before adding them to the cart.
+
+Store taste preferences only with customer consent.
+
+## 13. SMART RESERVATION SYSTEM
+
+Implement a complete reservation workflow:
+
+Branch selection → Date → Time → Party size → Seating preference → Availability → Customer details → Deposit if required → Confirmation.
+
+Support:
+
+- Multiple dining zones.
+- Indoor and outdoor seating.
+- VIP rooms.
+- Configurable table capacity.
+- Combined tables.
+- Reservation duration.
+- Turnover buffers.
+- Capacity limits.
+- Waitlist.
+- Special requests.
+- Pre-order meals.
+- Group bookings.
+- Reservation modifications.
+- Cancellation.
+- No-show handling.
+- Customer arrival.
+- Table assignment.
+- Completion.
+
+Use transactional server-side availability validation.
+
+Prevent double bookings.
+
+Clearly distinguish requested, pending, confirmed, cancelled, seated, completed and no-show reservations.
+
+Do not invent available reservation times.
+
+## 14. FLOOR PLAN AND TABLE OPERATIONS
+
+Create an interactive 2D restaurant floor plan.
+
+Support multiple floors, dining zones, table shapes, seating capacities and room configurations.
+
+Provide a drag-and-drop layout editor for authorized managers.
+
+Table statuses:
+
+- Available.
+- Reserved.
+- Occupied.
+- Ordering.
+- Dining.
+- Awaiting payment.
+- Cleaning.
+- Unavailable.
+
+Support table transfers, table merging, bill splitting, seating management and real-time occupancy.
+
+Maintain a complete table-session history.
+
+## 15. UNIFIED CUSTOMER ORDERING
+
+Support all ordering channels:
+
+- Website.
+- Mobile PWA.
+- POS.
+- QR table ordering.
+- Takeaway.
+- Delivery.
+- Scheduled pre-order.
+- Catering.
+- Staff-assisted ordering.
+
+Use a unified order service.
+
+Implement:
+
+- Persistent cart.
+- Product customization.
+- Item notes.
+- Order notes.
+- Availability checks.
+- Server-side pricing.
+- Discounts.
+- Vouchers.
+- Loyalty redemption.
+- Tax configuration.
+- Delivery fees.
+- Order confirmation.
+- Order tracking.
+- Cancellation.
+- Refunds.
+
+Support guest checkout and customer accounts.
+
+Do not require registration before browsing or adding products to a cart.
+
+## 16. GROUP ORDERING
+
+Allow customers to create a shared group-order session.
+
+Support:
+
+- Shareable session link.
+- Participant names.
+- Individual item selection.
+- Shared dishes.
+- Group cart.
+- Order host approval.
+- Individual or consolidated payment where supported.
+- Session expiration.
+- Duplicate submission protection.
+
+Use secure, expiring session tokens.
+
+Do not expose unrelated customer data.
+
+## 17. DELIVERY AND TAKEAWAY
+
+Build complete delivery and pickup workflows.
+
+Support:
+
+- Address entry.
+- Delivery service area validation.
+- Branch selection.
+- Delivery zones.
+- Configurable delivery fees.
+- Minimum order.
+- Estimated preparation time.
+- Scheduled delivery.
+- Scheduled pickup.
+- Delivery assignment.
+- Pickup confirmation.
+- Delivery status.
+- Customer notifications.
+- Delivery reconciliation.
+
+Use a configurable map provider.
+
+For development, allow Leaflet with an appropriate OpenStreetMap-compatible tile service and required attribution.
+
+Respect tile provider usage policies.
+
+Provide address-based fallback when maps are unavailable.
+
+Create third-party delivery integration adapters.
+
+Do not fabricate active GrabFood or ShopeeFood integrations.
+
+## 18. PRIVATE DINING AND EVENT PLANNER
+
+Create premium service landing pages for:
+
+- VIP dining.
+- Private dining.
+- Family celebrations.
+- Birthday parties.
+- Corporate events.
+- Business meetings.
+- Group dining.
+- Catering.
+- Buffet services.
+- Culinary workshops.
+
+Implement event planning inputs:
+
+- Event type.
+- Date.
+- Number of guests.
+- Venue.
+- Budget.
+- Preferred menu.
+- Seating arrangement.
+- Decoration requirements.
+- Equipment requirements.
+- Special requests.
+
+Support:
+
+Inquiry → Consultation → Quotation → Revision → Approval → Deposit → Confirmed event → Preparation → Completion → Final settlement.
+
+Provide quotation documents, event checklists, assigned staff, resource scheduling and customer communication history.
+
+Do not represent an inquiry as a confirmed booking.
+
+## 19. CORPORATE DINING
+
+Create optional corporate customer accounts.
+
+Support:
+
+- Company profiles.
+- Authorized contacts.
+- Corporate reservations.
+- Business lunch packages.
+- Corporate events.
+- Negotiated price lists.
+- Purchase references.
+- Approved credit limits.
+- Consolidated billing.
+- Accounts receivable.
+- Payment terms.
+- Corporate order history.
+
+Require management approval for credit-based transactions.
+
+## 20. CUSTOMER 360 AND MEMBERSHIP
+
+Create MALAY HOUSE REWARDS.
+
+Support:
+
+- Guest and registered customers.
+- Customer profiles.
+- Reservation history.
+- Order history.
+- Favorite dishes.
+- Taste preferences.
+- Feedback.
+- Customer consent.
+- Membership tiers.
+- Digital membership cards.
+- Points earning.
+- Points redemption.
+- Points expiration.
+- Birthday benefits.
+- Vouchers.
+- Gift cards.
+- Referral programs.
+- Customer support.
+
+Suggested configurable membership tiers:
+
+Member, Silver, Gold, Platinum and Royal.
+
+Use transaction ledgers for points and gift card balances.
+
+Prevent duplicate rewards and unauthorized adjustments.
+
+Do not hardcode benefits before business approval.
+
+## 21. POS SYSTEM
+
+Build a fast touchscreen POS.
+
+Support:
+
+- Dine-in.
+- Takeaway.
+- Delivery.
+- Table ordering.
+- Counter ordering.
+- Product search.
+- Modifiers.
+- Order notes.
+- Discounts.
+- Membership.
+- Promotions.
+- Split bills.
+- Merge bills.
+- Partial payments.
+- Multiple payment methods.
+- Refunds.
+- Voids.
+- Receipts.
+- Shift opening.
+- Shift closing.
+- Cash reconciliation.
+
+Require approval for sensitive discounts, refunds and cancellations.
+
+Implement print-friendly receipts.
+
+Create optional adapters for supported printers and cash drawer hardware.
+
+Do not claim universal hardware compatibility.
+
+## 22. KITCHEN DISPLAY AND BAR OPERATIONS
+
+Create real-time Kitchen Display System.
+
+Stations:
+
+- Hot kitchen.
+- Cold kitchen.
+- Grill.
+- Rice and noodles.
+- Beverage bar.
+- Desserts.
+- Packing.
+
+Support:
+
+- Automatic station routing.
+- Preparation timers.
+- Order priority.
+- Allergy alerts.
+- Special instructions.
+- Course sequencing.
+- Order recall.
+- Kitchen workload.
+- Preparation status.
+- Ready-for-service status.
+- Quality checks.
+- Delayed order alerts.
+
+Synchronize POS, kitchen, waiter and customer order statuses.
+
+Track preparation time by dish and station.
+
+## 23. QR TABLE SERVICE
+
+Generate secure QR codes for tables.
+
+Support:
+
+- Digital menu.
+- Customer ordering.
+- Shared table orders.
+- Request waiter.
+- Request water.
+- Request utensils.
+- Request bill.
+- Customer feedback.
+- Payment where enabled.
+
+Use active table-session validation.
+
+Prevent unauthorized remote orders against inactive table sessions.
+
+## 24. SERVICE EXPERIENCE MANAGEMENT
+
+Create a waiter and service workspace.
+
+Support:
+
+- Assigned tables.
+- Active orders.
+- Ready dishes.
+- Customer requests.
+- Serving confirmation.
+- Table transfers.
+- Service incidents.
+- Complaint escalation.
+- Table cleaning.
+- Shift handover.
+
+Measure service response time and completion time.
+
+Create a feedback workflow covering food quality, service, cleanliness and atmosphere.
+
+## 25. RECIPE AND FOOD COST MANAGEMENT
+
+Create standardized recipe master data.
+
+Support:
+
+- Recipe versions.
+- Ingredient quantities.
+- Units of measurement.
+- Yield.
+- Preparation loss.
+- Cooking loss.
+- Portion size.
+- Semi-finished ingredients.
+- Preparation instructions.
+- Plating instructions.
+- Quality standards.
+- Allergens.
+- Ingredient costs.
+- Packaging costs.
+- Labor assumptions.
+
+Calculate:
+
+- Theoretical food cost.
+- Food cost percentage.
+- Gross profit.
+- Contribution margin.
+- Actual versus theoretical consumption.
+- Cost variance.
+- Suggested price scenarios.
+
+Preserve historical recipe and cost snapshots.
+
+Do not silently change historical transaction costs when current ingredient prices change.
+
+## 26. INVENTORY AND WASTE MANAGEMENT
+
+Support:
+
+- Multiple warehouses.
+- Ingredients.
+- Raw materials.
+- Semi-finished products.
+- Finished products.
+- Packaging.
+- Consumables.
+- Batch tracking.
+- Expiration dates.
+- Unit conversion.
+- Stock receipts.
+- Stock issues.
+- Transfers.
+- Adjustments.
+- Physical stock counts.
+- Waste.
+- Damage.
+- Supplier returns.
+- Minimum stock.
+- Safety stock.
+- Reorder points.
+- FIFO and FEFO handling.
+
+Create a complete stock movement ledger.
+
+Use a configurable stock deduction policy based on verified operational events.
+
+Prevent duplicate stock deductions.
+
+Support cancellation and refund adjustments according to actual production and stock conditions.
+
+## 27. PROCUREMENT AND SUPPLIERS
+
+Implement:
+
+Purchase request → Approval → Purchase order → Goods receipt → Quality inspection → Supplier invoice → Accounts payable → Payment.
+
+Support:
+
+- Supplier master data.
+- Approved supplier lists.
+- Price lists.
+- Contracts.
+- Payment terms.
+- Purchasing budgets.
+- Purchase approvals.
+- Supplier performance.
+- Quality issues.
+- Delivery performance.
+- Supplier documents.
+- Outstanding balances.
+
+Support partial receipts, purchase returns and invoice reconciliation.
+
+## 28. MENU ENGINEERING
+
+Implement menu engineering analysis.
+
+Use product popularity and contribution margin to classify:
+
+- Stars.
+- Plowhorses.
+- Puzzles.
+- Dogs.
+
+Provide:
+
+- Sales quantity.
+- Net sales.
+- Ingredient cost.
+- Contribution margin.
+- Waste.
+- Preparation time.
+- Customer ratings.
+- Promotion performance.
+- Price sensitivity scenarios.
+
+Allow managers to filter by period, branch, category and channel.
+
+Provide explainable recommendations.
+
+Do not automatically change menu prices without authorized approval.
+
+## 29. FINANCE AND ACCOUNTING
+
+Build financial management with:
+
+- Chart of accounts.
+- Revenue.
+- COGS.
+- Operating expenses.
+- CAPEX.
+- Accounts receivable.
+- Accounts payable.
+- Cash.
+- Bank.
+- Petty cash.
+- Expense claims.
+- Payment vouchers.
+- Receipt vouchers.
+- Journal entries.
+- General ledger.
+- Cost centers.
+- Profit centers.
+- Branch accounting.
+- Financial periods.
+- Budget management.
+- Cash flow planning.
+- Bank reconciliation.
+- Asset depreciation.
+- Financial closing.
+
+Use balanced double-entry accounting for posted transactions.
+
+Use fixed-precision monetary calculations.
+
+Implement transaction idempotency.
+
+Prevent duplicate financial posting.
+
+Use authorized reversal and adjustment workflows for posted records.
+
+Provide management financial reports:
+
+- Profit and Loss.
+- Balance Sheet.
+- Cash Flow.
+- Gross Profit.
+- EBITDA.
+- Budget versus Actual.
+- Branch Profitability.
+- Receivable Aging.
+- Payable Aging.
+- Break-even Analysis.
+
+Separate management accounting from statutory accounting and official electronic invoicing.
+
+Provide integration-ready architecture for local accounting and invoicing providers.
+
+Require professional validation before claiming regulatory compliance.
+
+## 30. AOP AND FINANCIAL PLANNING
+
+Build a configurable Annual Operating Plan.
+
+Support:
+
+- Revenue by branch.
+- Revenue by channel.
+- Revenue by product category.
+- Guest traffic.
+- Average order value.
+- Table turnover.
+- Food cost.
+- Labor cost.
+- Rent.
+- Utilities.
+- Marketing.
+- Other OPEX.
+- CAPEX.
+- Cash flow.
+- EBITDA.
+- Profit assumptions.
+- Break-even.
+- Payback period.
+- Three-year projections.
+- Five-year projections.
+
+Provide conservative, base and growth scenarios.
+
+Allow interactive assumption editing.
+
+Automatically recalculate dependent reports and charts.
+
+Label illustrative assumptions clearly.
+
+## 31. HUMAN RESOURCES
+
+Support:
+
+- Employee profiles.
+- Departments.
+- Positions.
+- Contracts.
+- Onboarding.
+- Shift scheduling.
+- Attendance.
+- Timesheets.
+- Overtime.
+- Leave.
+- Shift exchange.
+- Payroll.
+- Allowances.
+- Bonuses.
+- Service charge allocation.
+- Training.
+- Performance reviews.
+- Recruitment.
+- Employee documents.
+
+Provide a mobile staff workspace.
+
+Restrict payroll and personal information.
+
+Keep payroll rules configurable and subject to local professional validation.
+
+## 32. MARKETING AND BRAND MANAGEMENT
+
+Create a marketing center supporting:
+
+- Campaign planning.
+- Social content calendar.
+- Promotions.
+- Business lunch offers.
+- Family packages.
+- Seasonal menus.
+- Birthday campaigns.
+- Membership campaigns.
+- Corporate outreach.
+- Referral campaigns.
+- Email marketing.
+- SMS adapters.
+- Social media adapters.
+- UTM tracking.
+- Campaign budgets.
+- Campaign performance.
+- Customer segmentation.
+- Marketing ROI.
+
+Prepare integration interfaces for SOCIVI.
+
+Require customer consent and authorized approval before external communications.
+
+## 33. CUSTOMER SERVICE
+
+Build a unified customer support center.
+
+Support:
+
+- General inquiries.
+- Reservation support.
+- Order support.
+- Event inquiries.
+- Complaints.
+- Feedback.
+- Refund requests.
+- Support tickets.
+- Assigned staff.
+- Priority.
+- Response deadlines.
+- Resolution.
+- Customer satisfaction.
+
+Support configured communication links for hotline, email, Zalo, Messenger and WhatsApp.
+
+Do not display inactive contact channels.
+
+Do not simulate successful external messages when integrations are unavailable.
+
+## 34. QUALITY, SOP AND FOOD SAFETY
+
+Create a configurable SOP library.
+
+Include opening, closing, reception, ordering, cooking, serving, payment, cash reconciliation, procurement, stock receiving, cleaning, food safety, allergy handling, complaint handling, staff training, equipment maintenance and branch inspection procedures.
+
+Support:
+
+- Daily checklists.
+- Assigned staff.
+- Due dates.
+- Evidence uploads.
+- Approval.
+- Corrective actions.
+- Audit history.
+- Temperature logs.
+- Cleaning logs.
+- Expiration checks.
+- Incident reports.
+
+Do not treat internal checklists as official certification.
+
+## 35. ASSET AND MAINTENANCE
+
+Manage kitchen equipment, refrigerators, freezers, air conditioning, furniture, POS hardware, printers, lighting and other assets.
+
+Support:
+
+- Asset codes.
+- Location.
+- Purchase cost.
+- Warranty.
+- Supplier.
+- Maintenance schedule.
+- Repair requests.
+- Maintenance cost.
+- Depreciation.
+- Disposal.
+
+Create preventive maintenance reminders and equipment downtime reports.
+
+## 36. PROJECT IMPLEMENTATION CENTER
+
+Because our company provides end-to-end restaurant consulting, create a dedicated project management center.
+
+Support:
+
+- Client onboarding.
+- Site survey.
+- Business consulting.
+- Brand identity.
+- Interior design.
+- Design documents.
+- BOQ.
+- Contractors.
+- Construction.
+- Equipment procurement.
+- Technology implementation.
+- Project budget.
+- Actual cost.
+- Milestones.
+- Gantt charts.
+- Change requests.
+- Client approvals.
+- Site inspections.
+- Acceptance.
+- Handover.
+- Staff training.
+- Soft opening.
+- Grand opening.
+- Post-opening optimization.
+
+Create a secure client portal for reviewing progress, approving deliverables and communicating with the consulting company.
+
+Separate consulting project finances from restaurant operating finances.
+
+Do not expose internal consulting company costs to clients unless authorized.
+
+## 37. DOCUMENT MANAGEMENT
+
+Create centralized document management.
+
+Support:
+
+- Brand guidelines.
+- Architectural drawings.
+- Interior designs.
+- BOQ.
+- Contracts.
+- Recipes.
+- SOP.
+- Financial plans.
+- Supplier documents.
+- Employee documents.
+- Training materials.
+- Project reports.
+- Acceptance records.
+
+Provide secure storage, version history, approval, metadata search and role-based access.
+
+## 38. EXECUTIVE BUSINESS INTELLIGENCE
+
+Build dashboards for owners, managers, finance, operations, inventory, marketing and HR.
+
+Core KPIs:
+
+- Revenue.
+- Gross profit.
+- EBITDA.
+- Cash position.
+- COGS.
+- OPEX.
+- Average order value.
+- Guest traffic.
+- Table occupancy.
+- Table turnover.
+- Reservation conversion.
+- No-show rate.
+- Order preparation time.
+- Delivery performance.
+- Refund rate.
+- Waste rate.
+- Labor productivity.
+- Customer acquisition.
+- Returning customers.
+- Customer lifetime value.
+- Promotion ROI.
+- Branch performance.
+
+Use database-backed calculations.
+
+Support drill-down, date filters, branch filters, channel filters, product filters and exports.
+
+Clearly distinguish actual, budgeted, forecast and demonstration data.
+
+## 39. MALAY HOUSE INTELLIGENCE
+
+Create an AI-ready business intelligence assistant.
+
+Capabilities:
+
+- Daily business summaries.
+- Revenue trend analysis.
+- Food cost alerts.
+- Inventory replenishment suggestions.
+- Waste analysis.
+- Menu engineering insights.
+- Demand forecasting.
+- Staff scheduling suggestions.
+- Customer feedback summaries.
+- Marketing content drafting.
+- Budget variance explanations.
+- Project progress summaries.
+
+Use deterministic calculations for financial metrics.
+
+AI must cite or identify underlying business records when generating insights.
+
+Do not fabricate operational or financial data.
+
+Do not execute purchases, change prices, post accounting entries or send campaigns without authorized approval.
+
+Provide rule-based alternatives when AI services are not configured.
+
+## 40. MULTI-BRANCH AND FRANCHISE
+
+Prepare future expansion architecture.
+
+Support:
+
+- Multiple organizations.
+- Multiple branches.
+- Central kitchen.
+- Central warehouse.
+- Branch-specific menus.
+- Branch-specific pricing.
+- Branch-specific promotions.
+- Central procurement.
+- Inter-branch transfers.
+- Consolidated financial reporting.
+- Brand standards.
+- Franchise agreements.
+- Franchise fees.
+- Royalty calculations.
+- Branch inspections.
+
+Keep unused expansion modules disabled until activated.
+
+## 41. MASTER DATA AND DATABASE
+
+Create normalized database schemas for all business domains.
+
+Include organization and branch identifiers, primary keys, foreign keys, indexes, unique constraints, check constraints, record statuses, timestamps and audit metadata.
+
+Core domains:
+
+- Identity and permissions.
+- Brand and CMS.
+- Menu and products.
+- Recipes and ingredients.
+- Reservations and tables.
+- Orders and order items.
+- Kitchen tickets.
+- Payments and refunds.
+- Delivery.
+- Events and quotations.
+- Customers and loyalty.
+- Inventory and stock movements.
+- Procurement.
+- Finance and accounting.
+- Budgets.
+- HR and payroll.
+- Marketing.
+- Quality.
+- Assets.
+- Projects.
+- Documents.
+- Notifications.
+- Integrations.
+- Audit logs.
+
+Use database transactions for critical operations.
+
+Create safe migrations and rollback documentation.
+
+## 42. BUSINESS RULES AND STATE MACHINES
+
+Define valid state transitions for reservations, orders, kitchen tickets, payments, refunds, delivery, purchase orders, stock receipts, quotations, accounting records and project tasks.
+
+Use a shared business rule layer.
+
+Enforce:
+
+- Valid status transitions.
+- Server-side price validation.
+- Reservation capacity.
+- Product availability.
+- Payment verification.
+- Inventory consistency.
+- Financial balance.
+- Approval requirements.
+- Duplicate prevention.
+- Organization isolation.
+
+Do not implement critical business rules only in frontend components.
+
+## 43. SECURITY AND ACCESS CONTROL
+
+Implement granular RBAC.
+
+Roles include:
+
+- Platform administrator.
+- Consulting partner.
+- Owner.
+- General manager.
+- Branch manager.
+- Operations manager.
+- Accountant.
+- Cashier.
+- Receptionist.
+- Waiter.
+- Chef.
+- Kitchen staff.
+- Warehouse staff.
+- Purchasing staff.
+- HR.
+- Marketing.
+- Customer service.
+- Auditor.
+- Supplier.
+- Customer.
+
+Protect all private routes.
+
+Enforce organization and branch isolation at server and database levels.
+
+Implement RLS, secure sessions, password reset, email verification, input validation, rate limiting, secure file uploads, audit logs and sensitive data masking.
+
+Never expose private credentials or service role keys to the browser.
+
+## 44. INTEGRATION CENTER
+
+Create a centralized integration management workspace.
+
+Integration categories:
+
+- Database.
+- Authentication.
+- Storage.
+- Email.
+- Maps.
+- PayOS.
+- Other payment providers.
+- Electronic invoicing.
+- Accounting.
+- Delivery.
+- Printers.
+- Social media.
+- SOCIVI.
+- NEXO ERP.
+- AI providers.
+- Analytics.
+
+Each integration must provide:
+
+- Configuration status.
+- Required credentials.
+- Setup instructions.
+- Connection testing.
+- Enable and disable controls.
+- Error logs.
+- Synchronization status.
+- Webhook settings.
+- Demo mode where appropriate.
+
+Keep all secrets server-side.
+
+Verify payment webhook signatures.
+
+Implement idempotency and retry handling.
+
+Prefer low-cost development services where suitable, but validate commercial-use terms before production.
+
+## 45. RICH DEMONSTRATION DATA
+
+Generate realistic, interconnected demonstration data.
+
+Targets:
+
+- 3 demo branches.
+- 15 menu categories.
+- 120 food and beverage products.
+- 20 signature dishes.
+- 25 combo packages.
+- 180 ingredients.
+- 120 standardized recipes.
+- 30 suppliers.
+- 60 tables.
+- 40 employees.
+- 300 fictional customers.
+- 250 reservations.
+- 1,500 historical orders.
+- 90 days of sales history.
+- 500 inventory movements.
+- 100 purchase transactions.
+- 20 event packages.
+- 30 promotions.
+- 40 journal articles.
+- 50 gallery assets.
+- 40 SOP templates.
+- 1 complete restaurant implementation project.
+- 12 months of budget data.
+- 3 financial scenarios.
+
+Use fictional identities and clearly labeled demo content.
+
+Maintain consistency between orders, payments, recipes, stock movements, loyalty points and financial postings.
+
+Do not use fake reviews as genuine customer testimonials.
+
+Provide safe demo reset and reseeding.
+
+## 46. DEMO AND PRODUCTION ENVIRONMENTS
+
+DEMO MODE:
+
+- Rich demonstration content.
+- Safe predefined role access.
+- Simulated payments.
+- Simulated external notifications.
+- Visible demo labels.
+- No real financial obligations.
+- No live customer messages.
+- Safe data reset.
+
+PRODUCTION MODE:
+
+- Secure authentication.
+- Verified business information.
+- Real customer data.
+- Real payment configuration.
+- Approved menu and prices.
+- Real restaurant images.
+- Approved policies.
+- Secure audit logs.
+- No public demo administrator credentials.
+
+Keep environments and databases appropriately isolated.
+
+Do not index demonstration environments in search engines.
+
+## 47. SEO AND DIGITAL DISCOVERY
+
+Implement:
+
+- SEO-friendly URLs.
+- Page metadata.
+- Canonical URLs.
+- Sitemap.
+- Robots configuration.
+- Open Graph.
+- Social sharing images.
+- Multilingual hreflang.
+- Restaurant structured data.
+- Local business information.
+- Optimized alt text.
+- Fast image loading.
+
+Do not publish fictional addresses, operating hours, ratings or certifications in production metadata.
+
+Track customer journey events using privacy-conscious analytics.
+
+## 48. PERFORMANCE AND ACCESSIBILITY
+
+Optimize for:
+
+- Mobile phones.
+- Tablets.
+- Desktop.
+- Touchscreen POS.
+- Kitchen displays.
+
+Implement:
+
+- Responsive layouts.
+- Accessible forms.
+- Keyboard navigation.
+- Appropriate contrast.
+- Reduced-motion support.
+- Optimized images.
+- Lazy loading.
+- Pagination.
+- Efficient queries.
+- Loading states.
+- Empty states.
+- Error boundaries.
+- Real-time operational updates.
+- Print-friendly documents.
+- CSV, Excel and PDF report exports.
+
+Prioritize performance and usability over unnecessary animations.
+
+## 49. CRITICAL END-TO-END WORKFLOWS
+
+Test the following complete workflows:
+
+A. Homepage → Menu → Reservation → Arrival → Dining → Payment → Loyalty.
+
+B. Homepage → Dish → Cart → Delivery checkout → Kitchen → Delivery → Reconciliation.
+
+C. QR scan → Table session → Order → Kitchen → Service → Bill → Payment.
+
+D. Takeaway → Scheduled pickup → Payment → Collection.
+
+E. Event inquiry → Quotation → Approval → Deposit → Event → Settlement.
+
+F. Purchase request → Approval → Goods receipt → Inventory → Supplier invoice → Payment.
+
+G. Recipe → Sales event → Ingredient consumption → Food cost → Profit report.
+
+H. Refund → Approval → Payment adjustment → Loyalty adjustment → Accounting reversal.
+
+I. Employee schedule → Attendance → Payroll → Expense posting.
+
+J. Project plan → Design approval → Procurement → Implementation → Acceptance → Opening.
+
+Each workflow must include validation, permissions, error recovery and audit records.
+
+## 50. IMPLEMENTATION STAGES AND ACCEPTANCE GATES
+
+STAGE P0 – BRAND FOUNDATION
+
+Complete premium homepage, navigation, CMS, brand pages, menu, gallery, service pages, localization and responsive design.
+
+Gate: public website is complete, visually coherent and navigable.
+
+STAGE P1 – CUSTOMER COMMERCE
+
+Complete reservations, cart, checkout, takeaway, delivery, customer accounts and event inquiries.
+
+Gate: customer transactions persist correctly and appear in management.
+
+STAGE P2 – RESTAURANT OPERATIONS
+
+Complete POS, kitchen display, QR ordering, table management and service workspace.
+
+Gate: end-to-end restaurant ordering works without duplicate records.
+
+STAGE P3 – BUSINESS MANAGEMENT
+
+Complete recipes, inventory, procurement, finance, accounting and AOP.
+
+Gate: financial and inventory records reconcile against tested transactions.
+
+STAGE P4 – CUSTOMER GROWTH
+
+Complete CRM, loyalty, marketing, support and customer analytics.
+
+Gate: customer history and reward balances are accurate.
+
+STAGE P5 – ADVANCED INTELLIGENCE
+
+Complete meal builder, menu engineering, AI-ready analytics and advanced dashboards.
+
+Gate: recommendations use actual data and do not fabricate results.
+
+STAGE P6 – EXPANSION AND PRODUCTION
+
+Complete security hardening, integrations, multi-branch configuration, project management and production readiness.
+
+Gate: all blocking tests pass and remaining external dependencies are documented.
+
+Implement stages in dependency order.
+
+Parallelize independent work where practical.
+
+Do not present unfinished stages as complete.
+
+## 51. QUALITY ASSURANCE
+
+Run:
+
+- Lint.
+- Type checking.
+- Unit tests.
+- Integration tests.
+- End-to-end tests.
+- Authentication tests.
+- Authorization tests.
+- Organization isolation tests.
+- Reservation concurrency tests.
+- Payment idempotency tests.
+- Inventory consistency tests.
+- Accounting balance tests.
+- Refund tests.
+- Loyalty tests.
+- Localization tests.
+- Responsive tests.
+- Accessibility checks.
+- Production build.
+
+Fix all blocking errors.
+
+Document actual test results.
+
+Do not invent passing test reports.
+
+## 52. DEPLOYMENT
+
+Deploy the stable demonstration version to Vercel.
+
+The public root route must display the Malay House brand website.
+
+Private management routes must require appropriate authentication and authorization.
+
+Ensure direct route navigation and page refresh work correctly.
+
+Do not require optional external credentials merely to browse the demo.
+
+Create a centralized production setup guide so all required external services can be configured together later.
+
+Production deployment must require verified business content, approved policies, secure credentials and validated critical workflows.
+
+## 53. DOCUMENTATION AND DELIVERABLES
+
+Create:
+
+- README.md.
+- PROJECT_BLUEPRINT.md.
+- BRAND_GUIDELINES.md.
+- ARCHITECTURE.md.
+- FEATURE_MATRIX.md.
+- ROUTE_MAP.md.
+- BUSINESS_WORKFLOWS.md.
+- BUSINESS_RULES.md.
+- DATABASE_SCHEMA.md.
+- MASTER_DATA.md.
+- CMS_GUIDE.md.
+- USER_GUIDE.md.
+- ADMIN_GUIDE.md.
+- POS_GUIDE.md.
+- FINANCE_GUIDE.md.
+- INTEGRATION_GUIDE.md.
+- ENVIRONMENT_SETUP.md.
+- DEPLOYMENT_GUIDE.md.
+- SECURITY_CHECKLIST.md.
+- TEST_REPORT.md.
+- PRODUCTION_READINESS.md.
+- CHANGELOG.md.
+- .env.example.
+
+Document what is implemented, what is simulated, what requires external services and what remains incomplete.
+
+## 54. COMMERCIAL REUSABILITY
+
+Separate client-specific branding and data from reusable restaurant technology.
+
+Create configurable:
+
+- Brand settings.
+- Themes.
+- Feature flags.
+- Organization settings.
+- Branch settings.
+- Business rules.
+- Tax configuration.
+- Payment configuration.
+- Menu templates.
+- SOP templates.
+- Reporting templates.
+
+Prepare the reusable foundation for NEXO F&B Solution.
+
+Respect the agreed intellectual property, licensing and customer data ownership boundaries.
+
+Do not share Malay House customer or financial data with other restaurant clients.
+
+## 55. FINAL EXECUTION DIRECTIVE
+
+Begin implementation immediately.
+
+Prioritize a premium restaurant brand experience and complete consumer services.
+
+Do not make the homepage look like an ERP application.
+
+Do not create a generic food delivery marketplace.
+
+Build Malay House as an independent, memorable restaurant brand.
+
+Connect every customer-facing transaction to real management workflows.
+
+Use the backend to make the restaurant more efficient without exposing operational complexity to guests.
+
+At the end of every implementation stage, report:
+
+- Completed features.
+- Completed routes.
+- Database migrations.
+- Working business workflows.
+- Tests executed.
+- Build status.
+- Deployment status.
+- Screenshots or verifiable previews when available.
+- External configuration requirements.
+- Known limitations.
+- Remaining tasks.
+
+The final result must be:
+
+A premium Malaysian restaurant brand website.
+
+A complete digital dining and commerce experience.
+
+A professional restaurant operating system.
+
+A secure and scalable business management platform.
+
+A reusable restaurant technology foundation for our consulting company.
+
+MALAY HOUSE – Taste the Heritage of Malaysia.
+
+MALAY HOUSE 360 – One Restaurant. One Platform. Total Control.
+
+Powered by NEXO F&B Technology Core.
+
+Execute now.
